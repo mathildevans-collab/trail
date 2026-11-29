@@ -1936,3 +1936,17 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
 .home-prep{grid-column:1/-1;width:100%;box-sizing:border-box}
 .m-extra .home-prep{padding:10px 14px}.m-extra .hp-j b{font-size:22px}.m-extra .home-prep>p{display:none}.m-extra .hp-bar{margin-top:8px}
 .m-extra .home-last{padding:12px 14px}.m-extra .home-last .home-clamp{display:none}.m-extra .home-last h2{font-size:17px;margin:2px 0}.m-extra .home-fix{padding:12px 14px}.m-extra .home-fix h2{font-size:17px}
+/* Accueil réagencé : compact, deux colonnes */
+.home-grid{gap:10px}
+.home-grid .home-card{padding:12px 16px}
+.home-card-head{margin-bottom:2px}.home-grid .home-card h2{font-size:16px}
+.home-sess{grid-column:span 7}.home-form{grid-column:span 5;grid-row:auto}.home-week{grid-column:span 7}.home-segments{grid-column:span 5}
+.home-grid .home-sess>h2{font-size:21px;margin:4px 0 2px}
+.hm-seg{display:inline-flex}.hm-seg button{padding:5px 12px;font-size:13px}
+.home-sess .btn{margin-top:8px}
+.home-form .home-chart-legend,.home-form .xs{display:none}.home-form-score b{font-size:20px}.home-form .home-reco{font-size:14px;margin:2px 0}
+.home-week-km{margin:4px 0 0}.home-week-km b{font-size:26px}.home-chart-legend{margin-top:0}.home-week-stats{margin-top:6px}.home-week-stats b{font-size:15px}
+.home-fix{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 14px}
+.home-fix .home-card-head{display:none}.home-grid .home-fix h2{font-size:15px;margin:0}.home-fix p{margin:0;flex:1;font-size:13px}.home-fix-b{margin:0}.home-fix .btn{padding:6px 12px;min-height:0}
+@media(max-width:1099px){.home-sess,.home-form,.home-week,.home-segments{grid-column:span 6}}
+@media(max-width:899px){.home-sess,.home-form,.home-week,.home-segments{grid-column:1/-1}}

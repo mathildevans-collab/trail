@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=196;
+var APPV=197;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -1066,7 +1066,7 @@ function prepStrip(r,pl){
   return '<section class="card home-prep"><div class="hp-top"><div><span class="eyebrow">'+esc(r.name)+'</span><div class="hp-j"><b>J−'+dj+'</b><span>'+(dj>=14?Math.floor(dj/7)+' sem. avant la course':dj===0?'C’est aujourd’hui':'dernière ligne droite')+(ph?' · '+esc(ph):'')+'</span></div></div>'+(pc!=null?'<div class="hp-pc"><b>'+pc+' %</b><span>charge réalisée</span></div>':'')+'</div>'+
     (pc!=null?'<div class="hp-bar" role="img" aria-label="Charge réalisée : '+pc+' % de la charge prévue jusqu’à aujourd’hui"><i style="width:'+Math.min(100,pc)+'%"></i></div>':'')+'<p class="small muted" style="margin:8px 0 0">'+esc(msg)+'</p></section>';
 }
-function lastReview(r,pl){
+function lastReview(r,pl,inner){
   if(!r||!pl)return "";
   var today=todayUTC(), best=null, w=nowWeek(pl);
   for(var wi=Math.max(1,w-1);wi<=w;wi++){var wk=P(pl,wi); if(!wk)continue;
@@ -1074,7 +1074,9 @@ function lastReview(r,pl){
   if(!best)return "";
   var rv=review(pl.m,best.x,best.ac), b=BADGE[rv.lvl], bits=[kmS(best.ac.km)+" km"+(best.x.km?" / "+kmS(best.x.km)+" prévus":"")];
   if(best.ac.dp)bits.push("+"+nb(best.ac.dp)+" m"+(best.x.dp?" / +"+nb(best.x.dp)+" prévus":"")); if(best.ac.t)bits.push(dur(best.ac.t));
-  return '<section class="card home-card home-last"><div class="home-card-head"><span class="eyebrow">Dernière séance</span><span class="chip '+(rv.lvl===0?"ok":rv.lvl===1?"warn":"bad")+'">'+b[1]+'</span></div><h2>'+esc(best.x.type)+'</h2><p class="small muted num" style="margin:2px 0 6px">'+esc(fmtL(best.dt))+' · '+esc(bits.join(" · "))+'</p><p class="small home-clamp">'+esc(rv.lines[0]||"")+'</p><button class="btn sm" data-hgo="goto:'+best.w+'-'+best.x.dow+'">Voir le bilan →</button></section>';
+  var chipH='<span class="chip '+(rv.lvl===0?"ok":rv.lvl===1?"warn":"bad")+'">'+b[1]+'</span>', body='<h2>'+esc(best.x.type)+'</h2><p class="small muted num" style="margin:2px 0 6px">'+esc(fmtL(best.dt))+' · '+esc(bits.join(" · "))+'</p><p class="small home-clamp">'+esc(rv.lines[0]||"")+'</p><button class="btn sm" data-hgo="goto:'+best.w+'-'+best.x.dow+'">Voir le bilan →</button>';
+  if(inner)return {body:body,chip:chipH,today:best.dt===today};
+  return '<section class="card home-card home-last"><div class="home-card-head"><span class="eyebrow">Dernière séance</span>'+chipH+'</div>'+body+'</section>';
 }
 function adjustCard(r,pl){
   if(!r||!pl)return ""; var ti=planIdx(pl); if(ti<0)return ""; var w=nowWeek(pl), td=((ti%7)+7)%7;
@@ -1091,7 +1093,7 @@ function adjustCard(r,pl){
 }
 function vHome(){
   var r=activeRace(), pl=r&&planOf(r), today=todayUTC(), todayN=Math.round(today/DAY), w=pl?nowWeek(pl):0, wk=pl?P(pl,w):null;
-  var h=header(fmtL(today),"Accueil")+prepStrip(r,pl)+'<div class="home-grid">';
+  var h=header(fmtL(today),"Accueil")+'<div class="home-grid">';
   // Forme : courbe réelle sur 28 jours, issue du calcul de charge Strava existant.
   var fs=typeof formeSeries==="function"?formeSeries():null, fcard='<section class="card home-card home-form"><div class="home-card-head"><h2>Ta forme</h2><button class="home-link" data-go="forme">Voir le suivi →</button></div>';
   if(fs&&fs.pts.length){
@@ -1112,7 +1114,7 @@ function vHome(){
     fcard+=homeLegend([["form","Forme"],["fatigue","Fatigue"],["fresh","Fraîcheur"]]);
     fcard+='<p class="xs muted" style="margin:8px 0 0">28 derniers jours · '+fs.n+' sorties. Fraîcheur = forme moins fatigue.</p>';
   }else fcard+='<p class="small muted">Tes indicateurs apparaîtront après la synchronisation de tes premières sorties Strava.</p><button class="btn sm" data-act="sync">Synchroniser Strava</button>';
-  fcard+='</section>';h+=fcard;
+  fcard+='</section>';
   // Prochaine séance : première séance non terminée à partir d’aujourd’hui.
   var next=null,nd=0;
   if(pl){
@@ -1124,18 +1126,15 @@ function vHome(){
       });
     }
   }
-  h+='<section class="card home-card home-next'+(next?'':' home-quiet')+'"><div class="home-card-head"><span class="eyebrow">À venir</span><span class="chip">'+(next?fmtL(next.date):"Plan")+'</span></div>';
+  var nextBody="", nextChip="";
   if(next){
     var ns=next.s,mins=estDur(pl.m,ns),desc=[ns.km?kmS(ns.km)+" km":"",ns.dp?"+"+nb(ns.dp)+" m D+":"",mins?"≈ "+dur(mins):"",zoneOf(ns.type).split(" · ")[0]].filter(Boolean).join(" · ");
-    h+='<h2>'+esc(ns.type)+'</h2><p class="home-next-date">'+esc(fmtL(next.date))+' · '+esc(DOWL[nd])+'</p><p class="small muted">'+esc(desc)+'</p>'+(ns.txt?'<p class="small home-clamp">'+esc(ns.txt)+'</p>':'')+'<button class="btn primary sm" data-go="plan">Voir ma séance →</button>';
-  }else h+='<h2>Aucune séance à venir</h2><p class="small muted">Ton planning est à jour.</p><button class="btn sm" data-go="plan">Ouvrir mon plan</button>';
-  h+='</section>';
-  h+=adjustCard(r,pl)+lastReview(r,pl);
-  // Notifications du coach et de synchronisation.
-  var N=notifs().filter(function(x){return !(h.indexOf('home-fix')>=0&&x.t==="Séance d’hier non faite");}),nh='<section class="card home-card home-notifs"><div class="home-card-head"><h2>Notifications</h2><span class="chip'+(N.length?' warn':' ok')+'">'+N.length+'</span></div>';
-  if(N.length)nh+='<div class="home-notif-list">'+N.slice(0,3).map(function(x){return '<button data-act="notifs"><b>'+esc(x.t)+'</b><span>'+esc(x.d)+'</span></button>';}).join('')+'</div>';
-  else nh+='<p class="small muted">Rien à signaler. Ton plan est à jour.</p>';
-  nh+='</section>';if(N.length)h+=nh;
+    nextChip=fmtL(next.date);
+    nextBody='<h2>'+esc(ns.type)+'</h2><p class="small muted num" style="margin:2px 0 6px">'+esc(fmtL(next.date))+' · '+esc(desc)+'</p>'+(ns.txt?'<p class="small home-clamp">'+esc(ns.txt)+'</p>':'')+'<button class="btn primary sm" data-go="plan">Voir ma séance →</button>';
+  }else nextBody='<h2>Aucune séance à venir</h2><p class="small muted">Ton planning est à jour.</p><button class="btn sm" data-go="plan">Ouvrir mon plan</button>';
+  var LR=lastReview(r,pl,true), showL=!!LR&&(HM==="l"||(HM!=="n"&&LR.today)||!next);
+  h+='<section class="card home-card home-sess'+(next||LR?'':' home-quiet')+'"><div class="home-card-head"><h2>Ma séance</h2>'+(LR&&next?'<div class="wm-seg hm-seg" role="group" aria-label="Séance"><button data-hm="n" aria-pressed="'+(!showL)+'">À venir</button><button data-hm="l" aria-pressed="'+showL+'">Dernière</button></div>':'<span class="chip">'+esc(showL?"Dernière":nextChip||"Plan")+'</span>')+'</div>'+(showL?LR.body:nextBody)+'</section>';
+  var SESS=h.slice(h.lastIndexOf('<section class="card home-card home-sess'));  h=h.slice(0,h.length-SESS.length); h+=adjustCard(r,pl)+SESS+fcard;
   // Comparaison jour par jour des kilomètres réellement courus et de ceux prévus.
   var start=weekStart(todayN),actual=sumRuns(start,start+6),planned=0,plannedDp=0,actualDays=[],plannedDays=[0,0,0,0,0,0,0],weekLabels=["L","M","M","J","V","S","D"];
   for(var di=0;di<7;di++){actualDays.push(di<=dowOf(todayN)?sumRuns(start+di,start+di).km:null);}
@@ -1150,13 +1149,12 @@ function vHome(){
   // Segments Strava : reprend les segments sauvegardés et les actions de recherche déjà présentes.
   ctWatch();
   var segHtml=cotesCard0().replace("Segments proposés","Segments proches de toi");
-  if(!next&&!N.length&&h.indexOf('home-fix')<0&&h.indexOf('home-last')<0)h=h.replace('home-card home-form','home-card home-form home-tall'); // pas de vide : la récap remonte sous la carte vide
   h+='<section class="home-segments">'+segHtml+'</section></div>';
   return h;
 }
 function vToday(){ // sur mobile, « Aujourd’hui » est l’accueil : on y ajoute préparation, bilan et ajustement
   var html=vToday0(), r=activeRace(); if(!NARROW||!r||browsing)return html;
-  try{var pl=planOf(r), extra=prepStrip(r,pl)+(adjustCard(r,pl)+lastReview(r,pl)).replace(/home-card /g,"home-card m-card ");
+  try{var pl=planOf(r), extra=(adjustCard(r,pl)+lastReview(r,pl)).replace(/home-card /g,"home-card m-card ");
     var i=html.indexOf('<div class="top-actions">'), j=i<0?-1:html.indexOf('</div></div>',i); if(j<0||!extra)return html; j+=12;
     return html.slice(0,j)+'<div class="m-extra">'+extra+'</div>'+html.slice(j);}catch(e){return html;}
 }
@@ -2174,7 +2172,7 @@ function vForme(){
   return h+vFormeStrava();
 }
 // Synthèse en clair : traduit forme / fatigue / fraîcheur en une phrase et une consigne liée à la prochaine séance du plan.
-var LASTRECO="";
+var LASTRECO="", HM="";
 function formeSynth(z,pts){
   var d7=pts.length>7?Math.round(z.z-pts[pts.length-8].z):0, r=activeRace(), pl=r&&planOf(r), ns=null, nm="", dj=null;
   if(pl){var ti=planIdx(pl); if(ti>=0&&ti<pl.n*7){var cw=nowWeek(pl), wk=P(pl,cw), td=ti%7; wk.s.slice().sort(function(a,b){return a.dow-b.dow;}).forEach(function(x){if(!ns&&x.dow>=td&&!x.race&&x.km>0&&!D.done[sk(r,cw,x.k)]&&!D.actual[sk(r,cw,x.k)])ns=x;}); if(ns)nm=(ns.dow===td?"aujourd’hui":DOWL[ns.dow])+", "+ns.type.split(" · ")[0].toLowerCase()+" de "+kmS(ns.km)+" km";} dj=daysTo(r);}
@@ -2230,6 +2228,8 @@ function vFormeStrava(){
   window.addEventListener("scroll",function(){var y=window.scrollY||0, d=y-last; if(y<40)mini(false); else if(d>8)mini(true); else if(d<-8)mini(false); if(Math.abs(d)>8||y<40)last=y;},{passive:true});
 })();
 ["pointermove","pointerdown"].forEach(function(ev){document.addEventListener(ev,hcMove);}); document.addEventListener("pointerleave",hcMove,true);
+(function(){var bd=document.querySelector(".desktop-brand"); if(bd){bd.setAttribute("role","button"); bd.setAttribute("tabindex","0"); bd.setAttribute("aria-label","Retour à l’accueil"); bd.style.cursor="pointer";
+  var go=function(){browsing=false; setTab(NARROW?"today":"home"); window.scrollTo(0,0);}; bd.addEventListener("click",go); bd.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});}})();
 $("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]"); if(!b)return; if(b.dataset.t==="today")browsing=false; setTab(b.dataset.t);});
 $("view").addEventListener("click",function(e){
   var swi=e.target.closest("[data-sw]"); if(swi){toggleSw(swi.dataset.sw); return;}
@@ -2257,6 +2257,7 @@ $("view").addEventListener("click",function(e){
   if(ds.theme){D.set.theme=ds.theme; applyTheme(); save(); render(true); return;}
   if(ds.wm){WM=ds.wm; render(true); return;}
   if(ds.vp){VP=ds.vp; render(true); return;}
+  if(ds.hm){HM=ds.hm; render(true); return;}
   if(ds.hgo){var g=ds.hgo; if(g.indexOf("goto:")===0){var q=g.slice(5).split("-"); cur=+q[0]; sel=+q[1]; browsing=true; tab="today"; prevTab="today"; render();} return;}
   if(ds.hfix){var rr=activeRace(), plx=planOf(rr), U9=snapU(), kx=sk(rr,+ds.w,ds.k);
     if(ds.hfix==="skip"){D.adj[rr.id+":miss:"+kx]="off"; save(); render(true); toast("C’est noté, on laisse tomber.",U9); return;}
