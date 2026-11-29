@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=192;
+var APPV=193;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -2534,7 +2534,13 @@ function onPos(p){
 // reclasse tout de suite les sorties déjà lues avec la logique de cette version (sorties hors plan comprises)
 try{if(HIST.length){applyActs(HIST.map(function(q){return {date:q.date,km:q.km,dp:q.dp,t:q.t,src:"strava"};}));}}catch(e){}
 save(); goNow(); render();
-if(window.CADENZO_TRAINING_PREFS_LOADED&&(!TRAIN_PREF||TRAIN_PREF.onboarding_completed!==true)&&navigator.onLine!==false&&!window.CADENZO_ONBOARDING_SHOWN){window.CADENZO_ONBOARDING_SHOWN=true;setTimeout(function(){if(!TRAIN_PREF||TRAIN_PREF.onboarding_completed!==true)openTrainingPrefs(true);},300);}
+if(window.CADENZO_TRAINING_PREFS_LOADED&&(!TRAIN_PREF||TRAIN_PREF.onboarding_completed!==true)&&navigator.onLine!==false&&!window.CADENZO_ONBOARDING_SHOWN){window.CADENZO_ONBOARDING_SHOWN=true;setTimeout(function(){if(TRAIN_PREF&&TRAIN_PREF.onboarding_completed===true)return;
+  // double contrôle : sur un nouvel appareil la première lecture peut être vide avant que la session soit prête
+  var A=window.CadenzoAuth,ask=function(n){return A&&A.getTrainingPreferences?A.getTrainingPreferences().catch(function(){return "err";}):Promise.resolve("err");};
+  ask().then(function(r){if(r&&r!=="err"&&r.onboarding_completed===true)return r; if(r==="err")return "err"; return new Promise(function(ok){setTimeout(ok,1500);}).then(function(){return ask();});}).then(function(r){
+    if(r==="err")return; // lecture impossible : on n’affiche rien plutôt que de redemander à tort
+    if(r&&r.onboarding_completed===true){TRAIN_PREF=r;window.CADENZO_TRAINING_PREFS=r;PC={};render(true);return;}
+    if(!TRAIN_PREF||TRAIN_PREF.onboarding_completed!==true)openTrainingPrefs(true);});},300);}
 if(!D.races.length)setTimeout(function(){if(!D.races.length&&!SH)editRace(null);},500);
 if(D.race&&D.race.t0&&!D.race.done&&raceById(D.race.rid)&&daysTo(raceById(D.race.rid))===0)openRace(D.race.rid,false);
 setTimeout(autoSync,400);
