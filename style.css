@@ -1918,3 +1918,4 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
 .home-quiet h2{font-size:19px}
 @media(min-width:900px){.home-tall{grid-row:span 2}}
 .fm .synth{margin:8px 0 12px}
+.home-form .home-chart text{font-size:17px}

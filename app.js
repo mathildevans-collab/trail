@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=194;
+var APPV=195;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -2173,7 +2173,7 @@ function vFormeStrava(){
   else {title="Kilomètres par semaine"; var w0=weekStart(n0);
     for(i=11;i>=0;i--){var a2=w0-7*i, o2=sumRuns(a2,a2+6), dd=new Date(a2*864e5); B.push({v:o2.km,l:dd.getUTCDate()+"/"+(dd.getUTCMonth()+1),cur:i===0});}}
   B.forEach(function(x){mx=Math.max(mx,x.v);});
-  h+='<h3 class="sub" style="margin:16px 0 2px">'+title+'</h3><p class="small muted num" style="margin:0 0 6px">max '+kmS(Math.round(mx))+' km</p><div class="wm-bars fm-bars" style="grid-template-columns:repeat('+B.length+',1fr)" role="img" aria-label="'+title+'">';
+  h+='<h3 class="sub" style="margin:16px 0 2px">'+title+'</h3><p class="small muted num" style="margin:0 0 6px">'+(function(){var pv=B.filter(function(x){return !x.cur;}),t=0;pv.forEach(function(x){t+=x.v;});return pv.length&&t>0?'Moyenne '+kmS(Math.round(t/pv.length))+' km · ':'';})()+'max '+kmS(Math.round(mx))+' km</p><div class="wm-bars fm-bars" style="grid-template-columns:repeat('+B.length+',1fr)" role="img" aria-label="'+title+'">';
   B.forEach(function(x,k){h+='<div class="wm-col'+(x.cur?" today":"")+'"><div class="wm-plot">'+(x.v?'<i class="a" style="height:'+Math.max(4,x.v/mx*100)+'%"></i>':'<i class="rest"></i>')+'</div><b class="fm-l">'+((VP==="year"||k%3===0||x.cur)?x.l:"")+'</b></div>';});
   h+='</div></div>';
   var hv=h; h="";
