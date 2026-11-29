@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=193;
+var APPV=194;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -1072,7 +1072,7 @@ function vHome(){
     var fmin=all.length?Math.min.apply(null,all):0,fmax=all.length?Math.max.apply(null,all):1,margin=Math.max(3,(fmax-fmin)*0.08);
     fmin-=margin;fmax+=margin;
     fcard+='<div class="home-form-score"><b>'+st[0]+'</b><span class="chip '+st[1]+'">Fraîcheur '+(z.z>=0?"+":"")+Math.round(z.z)+'</span></div>';
-    fcard+='<p class="small muted">Forme '+Math.round(z.f)+' · Fatigue '+Math.round(z.a)+'</p>';
+    formeSynth(z,fs.pts); fcard+='<p class="home-reco">'+esc(LASTRECO)+'</p><p class="small muted">Forme '+Math.round(z.f)+' · Fatigue '+Math.round(z.a)+'</p>';
     fcard+=homeChart([{cls:"form",name:"Forme",values:formVals,fill:true},{cls:"fatigue",name:"Fatigue",values:fatVals},{cls:"fresh",name:"Fraîcheur",values:freshVals}],formLabels,fmin,fmax,"Évolution de la forme, de la fatigue et de la fraîcheur sur les 28 derniers jours",{tips:formTips});
     fcard+=homeLegend([["form","Forme"],["fatigue","Fatigue"],["fresh","Fraîcheur"]]);
     fcard+='<p class="xs muted" style="margin:8px 0 0">28 derniers jours · '+fs.n+' sorties. Fraîcheur = forme moins fatigue.</p>';
@@ -1089,7 +1089,7 @@ function vHome(){
       });
     }
   }
-  h+='<section class="card home-card home-next"><div class="home-card-head"><span class="eyebrow">À venir</span><span class="chip">'+(next?fmtL(next.date):"Plan")+'</span></div>';
+  h+='<section class="card home-card home-next'+(next?'':' home-quiet')+'"><div class="home-card-head"><span class="eyebrow">À venir</span><span class="chip">'+(next?fmtL(next.date):"Plan")+'</span></div>';
   if(next){
     var ns=next.s,mins=estDur(pl.m,ns),desc=[ns.km?kmS(ns.km)+" km":"",ns.dp?"+"+nb(ns.dp)+" m D+":"",mins?"≈ "+dur(mins):"",zoneOf(ns.type).split(" · ")[0]].filter(Boolean).join(" · ");
     h+='<h2>'+esc(ns.type)+'</h2><p class="home-next-date">'+esc(fmtL(next.date))+' · '+esc(DOWL[nd])+'</p><p class="small muted">'+esc(desc)+'</p>'+(ns.txt?'<p class="small home-clamp">'+esc(ns.txt)+'</p>':'')+'<button class="btn primary sm" data-go="plan">Voir ma séance →</button>';
@@ -1099,7 +1099,7 @@ function vHome(){
   var N=notifs(),nh='<section class="card home-card home-notifs"><div class="home-card-head"><h2>Notifications</h2><span class="chip'+(N.length?' warn':' ok')+'">'+N.length+'</span></div>';
   if(N.length)nh+='<div class="home-notif-list">'+N.slice(0,3).map(function(x){return '<button data-act="notifs"><b>'+esc(x.t)+'</b><span>'+esc(x.d)+'</span></button>';}).join('')+'</div>';
   else nh+='<p class="small muted">Rien à signaler. Ton plan est à jour.</p>';
-  nh+='</section>';h+=nh;
+  nh+='</section>';if(N.length)h+=nh;
   // Comparaison jour par jour des kilomètres réellement courus et de ceux prévus.
   var start=weekStart(todayN),actual=sumRuns(start,start+6),planned=0,plannedDp=0,actualDays=[],plannedDays=[0,0,0,0,0,0,0],weekLabels=["L","M","M","J","V","S","D"];
   for(var di=0;di<7;di++){actualDays.push(di<=dowOf(todayN)?sumRuns(start+di,start+di).km:null);}
@@ -1107,13 +1107,14 @@ function vHome(){
   var cum=function(a){var t=0;return a.map(function(v){if(v==null)return null;t+=v;return t;});}, actCum=cum(actualDays), plCum=cum(plannedDays), weekTips=weekLabels.map(function(_,k){return DOWL[k];});
   var chartMax=Math.max.apply(null,actCum.concat(plCum).filter(function(v){return v!=null;}).concat([1]))*1.12;
   h+='<section class="card home-card home-week"><div class="home-card-head"><h2>Récap de ta semaine</h2><span class="eyebrow">'+(wk?'Semaine '+w:'Activité')+'</span></div>';
-  h+='<div class="home-week-km"><b>'+kmS(actual.km)+'</b><span> / '+(planned?kmS(planned):"—")+' km</span></div>';
+  h+='<div class="home-week-km"><b>'+kmS(actual.km)+'</b><span>'+(planned?' / '+kmS(planned)+' km':' km faits')+'</span></div>';
   h+=homeChart([{cls:"planned",name:"Prévus",values:wk?plCum:[null,null,null,null,null,null,null]},{cls:"actual",name:"Réalisés",values:actCum,fill:true}],weekLabels,0,chartMax,"Kilomètres cumulés réalisés et prévus sur la semaine",{tips:weekTips,unit:"km",fmt:function(v){return kmS(Math.round(v));}});
   h+=homeLegend([["actual","Réalisés"],["planned","Prévus"]]);
   h+='<div class="home-week-stats"><div><b>+'+nb(actual.dp)+' m</b><span>D+ réalisé</span></div><div><b>+'+nb(plannedDp)+' m</b><span>D+ prévu</span></div><div><b>'+actual.n+'</b><span>sortie'+(actual.n>1?'s':'')+'</span></div></div></section>';
   // Segments Strava : reprend les segments sauvegardés et les actions de recherche déjà présentes.
   ctWatch();
   var segHtml=cotesCard0().replace("Segments proposés","Segments proches de toi");
+  if(!next&&!N.length)h=h.replace('home-card home-form','home-card home-form home-tall'); // pas de vide : la récap remonte sous la carte vide
   h+='<section class="home-segments">'+segHtml+'</section></div>';
   return h;
 }
@@ -2055,8 +2056,8 @@ function fitBody(card){
   var h="";
   var S=formeSeries(), pts=S.pts, z=pts[pts.length-1], N=Math.min(pts.length,60), view=pts.slice(pts.length-N);
   var st=z.z>15?["Très frais","ok","Tu es reposée : bon moment pour une séance de qualité ou une course."]:z.z>5?["Frais","ok","Tu récupères bien, tu peux charger un peu."]:z.z>=-10?["Équilibré","ok","Charge et récupération sont en phase."]:z.z>=-25?["Chargée","warn","Tu accumules de la fatigue : garde les séances faciles vraiment faciles."]:["Surcharge","bad","Fatigue très élevée : allège les prochains jours."];
-  h+='<div class="card fm"><h2>Forme et fraîcheur</h2><div class="fm-top num"><div><span>Forme</span><b style="color:var(--brand)">'+Math.round(z.f)+'</b></div><div><span>Fatigue</span><b style="color:var(--acc-ink)">'+Math.round(z.a)+'</b></div><div><span>Fraîcheur</span><b style="color:var(--down)">'+(z.z>=0?"+":"−")+Math.abs(Math.round(z.z))+'</b></div></div>'+
-    '<div class="chip '+st[1]+'">'+st[0]+'</div><p class="small" style="margin:8px 0 8px">'+st[2]+'</p>'+formeSynth(z,pts);
+  h+='<div class="card fm"><h2>Forme et fraîcheur</h2><div class="chip '+st[1]+'">'+st[0]+'</div>'+formeSynth(z,pts)+'<div class="fm-top num"><div><span>Forme</span><b style="color:var(--brand)">'+Math.round(z.f)+'</b></div><div><span>Fatigue</span><b style="color:var(--acc-ink)">'+Math.round(z.a)+'</b></div><div><span>Fraîcheur</span><b style="color:var(--down)">'+(z.z>=0?"+":"−")+Math.abs(Math.round(z.z))+'</b></div></div>'+
+    '<p class="small muted" style="margin:8px 0 8px">'+st[2]+'</p>';
   var W=320, H=150, pl=30, pr=8, pt=8, pb=20, lo=0, hi=0; view.forEach(function(q){lo=Math.min(lo,q.z);hi=Math.max(hi,q.f,q.a,q.z);});
   var span=hi-lo||1; lo-=span*.06; hi+=span*.06; span=hi-lo;
   function X(k){return pl+(W-pl-pr)*k/Math.max(1,N-1);} function Y(v){return pt+(H-pt-pb)*(1-(v-lo)/span);}
@@ -2131,6 +2132,7 @@ function vForme(){
   return h+vFormeStrava();
 }
 // Synthèse en clair : traduit forme / fatigue / fraîcheur en une phrase et une consigne liée à la prochaine séance du plan.
+var LASTRECO="";
 function formeSynth(z,pts){
   var d7=pts.length>7?Math.round(z.z-pts[pts.length-8].z):0, r=activeRace(), pl=r&&planOf(r), ns=null, nm="", dj=null;
   if(pl){var ti=planIdx(pl); if(ti>=0&&ti<pl.n*7){var cw=nowWeek(pl), wk=P(pl,cw), td=ti%7; wk.s.slice().sort(function(a,b){return a.dow-b.dow;}).forEach(function(x){if(!ns&&x.dow>=td&&!x.race&&x.km>0&&!D.done[sk(r,cw,x.k)]&&!D.actual[sk(r,cw,x.k)])ns=x;}); if(ns)nm=(ns.dow===td?"aujourd’hui":DOWL[ns.dow])+", "+ns.type.split(" · ")[0].toLowerCase()+" de "+kmS(ns.km)+" km";} dj=daysTo(r);}
@@ -2141,6 +2143,7 @@ function formeSynth(z,pts){
   else if(z.z<=5)reco=ns?"Prochaine séance, "+nm+" : fais-la comme prévu.":"Rien à changer : continue comme prévu.";
   else reco=ns&&hard?"Bon moment, "+nm+" : tu peux la faire à fond, sans la raccourcir.":ns?"Tu es fraîche : "+nm+", tu peux la faire en entier, sans la raccourcir.":"Tu es fraîche : si tu en as envie, c’est le moment d’une séance de qualité.";
   var tr=d7>=8?"Ta fraîcheur a gagné "+d7+" points en 7 jours.":d7<=-8?"Ta fraîcheur a perdu "+Math.abs(d7)+" points en 7 jours.":"Ta fraîcheur est stable sur 7 jours.";
+  LASTRECO=reco;
   return '<div class="synth"><b>En clair</b><p class="small" style="margin:4px 0 0">'+tr+' <b>À faire :</b> '+esc(reco)+'</p><details style="margin-top:6px"><summary class="small">C’est quoi ces chiffres ?</summary><div class="in"><p class="small muted" style="margin:6px 0 0"><b>Forme</b> : ce que tes dernières semaines ont construit. <b>Fatigue</b> : ce que tu as accumulé ces derniers jours. <b>Fraîcheur</b> = forme − fatigue : positive, tu es reposée ; très négative, il faut lever le pied.</p></div></details></div>';
 }
 var PJ="", PJV="sem";
@@ -2157,7 +2160,7 @@ function vFormeStrava(){
     return h+'<div class="card"><h2>Pas encore de sorties</h2><p class="small muted" style="margin:0">Ouvre l’onglet Aujourd’hui et lance « Synchroniser Strava » pour charger ton historique. Ce suivi se remplit ensuite tout seul.</p></div>';
   }
   var R=periodRange(n0), c=sumRuns(R[0],n0), p=sumRuns(R[1],R[2]);
-  var pace=c.km>0?c.t/c.km:0, vs=p.km>0?(c.km-p.km)/p.km*100:null;
+  var pace=c.km>0?c.t/c.km:0, vs=p.km>0&&(n0-R[0])>=2?(c.km-p.km)/p.km*100:null;
   h+='<div class="card wm"><div class="wm-top"><h2>Volume</h2><div class="wm-seg" role="group" aria-label="Période">'+
     [["week","Semaine"],["month","Mois"],["year","Année"]].map(function(x){return '<button data-vp="'+x[0]+'" aria-pressed="'+(VP===x[0])+'">'+x[1]+'</button>';}).join("")+'</div></div>';
   var T=[[kmS(Math.round(c.km*10)/10)+'<small> km</small>',"Distance"],[String(c.n),"Sorties"],[c.t?dur(c.t):"–","Temps"],["+"+nb(c.dp)+'<small> m</small>',"D+"],
