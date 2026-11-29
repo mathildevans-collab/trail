@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=195;
+var APPV=196;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -1054,9 +1054,44 @@ function hcMove(e){
 function homeLegend(items){
   return '<div class="home-chart-legend">'+items.map(function(x){return '<span><i class="'+x[0]+'"></i>'+esc(x[1])+'</span>';}).join('')+'</div>';
 }
+// ---------- Accueil : préparation, bilan de la dernière séance, ajustement en un clic ----------
+function prepStrip(r,pl){
+  if(!r||!pl)return ""; var dj=daysTo(r); if(dj<0)return "";
+  var today=todayUTC(), pk=0, ak=0, w=nowWeek(pl);
+  for(var wi=1;wi<=Math.min(pl.n,w);wi++){var wk=P(pl,wi); if(!wk)continue;
+    wk.s.forEach(function(x){if(x.race||x.club||!(x.km>0))return; if(sessDate(pl,wi,x)>=today)return; var key=sk(r,wi,x.k),ac=D.actual[key]; pk+=x.km; if(ac&&ac.km>0)ak+=ac.km; else if(D.done[key])ak+=x.km;});}
+  var pc=pk>=10?Math.min(130,Math.round(ak/pk*100)):null;
+  var ph=pl.weeks[w-1]&&pl.weeks[w-1].ph||"";
+  var msg=pc==null?"Ta préparation démarre : la jauge se remplit avec tes séances.":pc>=90?"Tu es dans le rythme du plan.":pc>=70?"Tu as fait "+pc+" % de la charge prévue : encore un peu de régularité.":"Tu as fait "+pc+" % de la charge prévue : ne rattrape pas d’un coup, reprends simplement le plan.";
+  return '<section class="card home-prep"><div class="hp-top"><div><span class="eyebrow">'+esc(r.name)+'</span><div class="hp-j"><b>J−'+dj+'</b><span>'+(dj>=14?Math.floor(dj/7)+' sem. avant la course':dj===0?'C’est aujourd’hui':'dernière ligne droite')+(ph?' · '+esc(ph):'')+'</span></div></div>'+(pc!=null?'<div class="hp-pc"><b>'+pc+' %</b><span>charge réalisée</span></div>':'')+'</div>'+
+    (pc!=null?'<div class="hp-bar" role="img" aria-label="Charge réalisée : '+pc+' % de la charge prévue jusqu’à aujourd’hui"><i style="width:'+Math.min(100,pc)+'%"></i></div>':'')+'<p class="small muted" style="margin:8px 0 0">'+esc(msg)+'</p></section>';
+}
+function lastReview(r,pl){
+  if(!r||!pl)return "";
+  var today=todayUTC(), best=null, w=nowWeek(pl);
+  for(var wi=Math.max(1,w-1);wi<=w;wi++){var wk=P(pl,wi); if(!wk)continue;
+    wk.s.forEach(function(x){var ac=D.actual[sk(r,wi,x.k)]; if(!ac||x.race)return; var dt=sessDate(pl,wi,x); if(dt>today||today-dt>5*DAY)return; if(!best||dt>best.dt)best={x:x,ac:ac,dt:dt,w:wi};});}
+  if(!best)return "";
+  var rv=review(pl.m,best.x,best.ac), b=BADGE[rv.lvl], bits=[kmS(best.ac.km)+" km"+(best.x.km?" / "+kmS(best.x.km)+" prévus":"")];
+  if(best.ac.dp)bits.push("+"+nb(best.ac.dp)+" m"+(best.x.dp?" / +"+nb(best.x.dp)+" prévus":"")); if(best.ac.t)bits.push(dur(best.ac.t));
+  return '<section class="card home-card home-last"><div class="home-card-head"><span class="eyebrow">Dernière séance</span><span class="chip '+(rv.lvl===0?"ok":rv.lvl===1?"warn":"bad")+'">'+b[1]+'</span></div><h2>'+esc(best.x.type)+'</h2><p class="small muted num" style="margin:2px 0 6px">'+esc(fmtL(best.dt))+' · '+esc(bits.join(" · "))+'</p><p class="small home-clamp">'+esc(rv.lines[0]||"")+'</p><button class="btn sm" data-hgo="goto:'+best.w+'-'+best.x.dow+'">Voir le bilan →</button></section>';
+}
+function adjustCard(r,pl){
+  if(!r||!pl)return ""; var ti=planIdx(pl); if(ti<0)return ""; var w=nowWeek(pl), td=((ti%7)+7)%7;
+  // 1) séance d’hier non faite, dans la même semaine : déplacer à aujourd’hui ou laisser tomber
+  if(td>=1){var wk=P(pl,w), ys=sessAt(wk,td-1), key=ys&&sk(r,w,ys.k);
+    if(ys&&!ys.race&&!ys.club&&!ys.bid&&ys.type!=="Course B"&&ys.km>0&&!D.done[key]&&!D.actual[key]&&D.adj[r.id+":miss:"+key]!=="off"){
+      var tj=sessAt(wk,td), free=!tj||(!tj.race&&!tj.club&&tj.km<=0);
+      return '<section class="card home-card home-fix"><div class="home-card-head"><span class="eyebrow">À ajuster</span></div><h2>Séance d’hier non faite</h2><p class="small muted">'+esc(ys.type)+' · '+kmS(ys.km)+' km. '+(free?'Tu peux la faire aujourd’hui.':'Aujourd’hui est déjà pris : mieux vaut la laisser tomber que tout empiler.')+'</p><div class="home-fix-b">'+(free?'<button class="btn primary sm" data-hfix="mv" data-w="'+w+'" data-k="'+esc(ys.k)+'">La faire aujourd’hui</button>':'')+'<button class="btn sm" data-hfix="skip" data-w="'+w+'" data-k="'+esc(ys.k)+'">Laisser tomber</button></div></section>';}}
+  // 2) ajustement proposé par le coach (semaine allégée, micro-récup., zone 2)
+  var a=adjFor(pl,w), st=D.adj[r.id+":"+w];
+  if(a&&!st&&(a.mode==="light"||a.mode==="micro"||a.mode==="z2"))
+    return '<section class="card home-card home-fix"><div class="home-card-head"><span class="eyebrow">À ajuster</span></div><h2>'+esc(a.prop)+'</h2><p class="small muted">'+esc(a.lead)+'</p><div class="home-fix-b"><button class="btn primary sm" data-adj="'+a.mode+'" data-w="'+w+'">Appliquer</button><button class="btn sm" data-adj="off" data-w="'+w+'">Garder le plan</button></div></section>';
+  return "";
+}
 function vHome(){
   var r=activeRace(), pl=r&&planOf(r), today=todayUTC(), todayN=Math.round(today/DAY), w=pl?nowWeek(pl):0, wk=pl?P(pl,w):null;
-  var h=header(fmtL(today),"Accueil")+'<div class="home-grid">';
+  var h=header(fmtL(today),"Accueil")+prepStrip(r,pl)+'<div class="home-grid">';
   // Forme : courbe réelle sur 28 jours, issue du calcul de charge Strava existant.
   var fs=typeof formeSeries==="function"?formeSeries():null, fcard='<section class="card home-card home-form"><div class="home-card-head"><h2>Ta forme</h2><button class="home-link" data-go="forme">Voir le suivi →</button></div>';
   if(fs&&fs.pts.length){
@@ -1095,8 +1130,9 @@ function vHome(){
     h+='<h2>'+esc(ns.type)+'</h2><p class="home-next-date">'+esc(fmtL(next.date))+' · '+esc(DOWL[nd])+'</p><p class="small muted">'+esc(desc)+'</p>'+(ns.txt?'<p class="small home-clamp">'+esc(ns.txt)+'</p>':'')+'<button class="btn primary sm" data-go="plan">Voir ma séance →</button>';
   }else h+='<h2>Aucune séance à venir</h2><p class="small muted">Ton planning est à jour.</p><button class="btn sm" data-go="plan">Ouvrir mon plan</button>';
   h+='</section>';
+  h+=adjustCard(r,pl)+lastReview(r,pl);
   // Notifications du coach et de synchronisation.
-  var N=notifs(),nh='<section class="card home-card home-notifs"><div class="home-card-head"><h2>Notifications</h2><span class="chip'+(N.length?' warn':' ok')+'">'+N.length+'</span></div>';
+  var N=notifs().filter(function(x){return !(h.indexOf('home-fix')>=0&&x.t==="Séance d’hier non faite");}),nh='<section class="card home-card home-notifs"><div class="home-card-head"><h2>Notifications</h2><span class="chip'+(N.length?' warn':' ok')+'">'+N.length+'</span></div>';
   if(N.length)nh+='<div class="home-notif-list">'+N.slice(0,3).map(function(x){return '<button data-act="notifs"><b>'+esc(x.t)+'</b><span>'+esc(x.d)+'</span></button>';}).join('')+'</div>';
   else nh+='<p class="small muted">Rien à signaler. Ton plan est à jour.</p>';
   nh+='</section>';if(N.length)h+=nh;
@@ -1114,11 +1150,17 @@ function vHome(){
   // Segments Strava : reprend les segments sauvegardés et les actions de recherche déjà présentes.
   ctWatch();
   var segHtml=cotesCard0().replace("Segments proposés","Segments proches de toi");
-  if(!next&&!N.length)h=h.replace('home-card home-form','home-card home-form home-tall'); // pas de vide : la récap remonte sous la carte vide
+  if(!next&&!N.length&&h.indexOf('home-fix')<0&&h.indexOf('home-last')<0)h=h.replace('home-card home-form','home-card home-form home-tall'); // pas de vide : la récap remonte sous la carte vide
   h+='<section class="home-segments">'+segHtml+'</section></div>';
   return h;
 }
-function vToday(){
+function vToday(){ // sur mobile, « Aujourd’hui » est l’accueil : on y ajoute préparation, bilan et ajustement
+  var html=vToday0(), r=activeRace(); if(!NARROW||!r||browsing)return html;
+  try{var pl=planOf(r), extra=prepStrip(r,pl)+(adjustCard(r,pl)+lastReview(r,pl)).replace(/home-card /g,"home-card m-card ");
+    var i=html.indexOf('<div class="top-actions">'), j=i<0?-1:html.indexOf('</div></div>',i); if(j<0||!extra)return html; j+=12;
+    return html.slice(0,j)+'<div class="m-extra">'+extra+'</div>'+html.slice(j);}catch(e){return html;}
+}
+function vToday0(){
   var r=activeRace();
   if(!r)return header(fmtL(todayUTC()),"Aujourd’hui")+banners()+'<div class="card empty"><h2>Aucune course au programme</h2><p class="muted">Ajoute une course objectif : l’appli te prépare un plan jusqu’au jour J.</p><button class="btn primary" data-act="addrace">+ Ajouter une course</button></div>';
   var pl=planOf(r), ph=phaseOf(r);
@@ -2215,6 +2257,13 @@ $("view").addEventListener("click",function(e){
   if(ds.theme){D.set.theme=ds.theme; applyTheme(); save(); render(true); return;}
   if(ds.wm){WM=ds.wm; render(true); return;}
   if(ds.vp){VP=ds.vp; render(true); return;}
+  if(ds.hgo){var g=ds.hgo; if(g.indexOf("goto:")===0){var q=g.slice(5).split("-"); cur=+q[0]; sel=+q[1]; browsing=true; tab="today"; prevTab="today"; render();} return;}
+  if(ds.hfix){var rr=activeRace(), plx=planOf(rr), U9=snapU(), kx=sk(rr,+ds.w,ds.k);
+    if(ds.hfix==="skip"){D.adj[rr.id+":miss:"+kx]="off"; save(); render(true); toast("C’est noté, on laisse tomber.",U9); return;}
+    if(ds.hfix==="mv"){var wkx=P(plx,+ds.w), tdx=((planIdx(plx)%7)+7)%7, Ex=D.edits[rr.id]||(D.edits[rr.id]={}), mk=ds.w+"-mv", MV=Object.assign({},Ex[mk]||{}), sx=sessByKey(wkx,ds.k), ot=sessAt(wkx,tdx);
+      if(!sx){return;} if(ot&&ot.km>0&&!ot.race&&!ot.club){toast("Aujourd’hui est déjà pris.");return;}
+      MV[ds.k]=tdx; Ex[mk]=MV; PC={}; save(); render(true); toast("Séance déplacée à aujourd’hui.",U9); return;}
+    return;}
   if(ds.fsub){FSUB=ds.fsub; render(true); return;}
   if(ds.pj){PJ=ds.pj; render(true); return;}
   if(ds.pjv){PJV=ds.pjv; render(true); return;}
@@ -2650,6 +2699,8 @@ if(window.SAFE){SAFE.persist(); setTimeout(function(){snapSoon(JSON.stringify(D)
   if(LOADNOTE){var bad=""; try{bad=localStorage.getItem(KEY+".bad")||"";}catch(e){} if(bad)SAFE.snap("illisible",bad);
     setTimeout(function(){toast(LOADNOTE==="prev"?"Données abîmées : version précédente récupérée. Voir Réglages › Copies automatiques.":"Données illisibles, copie gardée. Réglages › Copies automatiques pour restaurer.");},800);}}
 if(window.__CADENZO_TEST)window.__CADENZO_TEST={planOf:planOf,nextMonday:nextMonday,todayUTC:todayUTC,setPref:function(p){TRAIN_PREF=p;PC={};},setHist:function(a){HIST=a;SS_CACHE=null;PC={};},D:function(){return D;}}; // point d’accès réservé aux tests automatiques (inactif sans cet indicateur)
+(function(){var el=document.createElement("div"); el.id="offl"; el.setAttribute("role","status"); el.hidden=true; el.textContent="Hors connexion : tes données restent sur cet appareil. La synchro Strava reprendra au retour du réseau."; document.body.appendChild(el);
+  function up(){el.hidden=navigator.onLine!==false;} window.addEventListener("online",up); window.addEventListener("offline",up); up();})();
 setTimeout(checkUpdate,1500); setInterval(checkUpdate,10*60*1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate();});
 })();
