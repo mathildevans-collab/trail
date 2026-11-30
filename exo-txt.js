@@ -2,6 +2,14 @@
 (function(){
 var T={
 // ---------- renforcement ----------
+hipabd:{z:"Moyen fessier, stabilité du bassin",d:"Debout de face, une main sur un mur ou une chaise, pied d’appui à plat, genou légèrement fléchi.",
+ e:["Lève l’autre jambe tendue sur le côté, orteils vers l’avant.","Monte d’environ 30 cm, sans pencher le buste.","Tiens 2 secondes en haut.","Redescends lentement en 3 secondes."],
+ a:"Brûlure sur le côté de la hanche d’appui.",r:"Souffle en montant.",p:"Bassin de face, buste droit, pointe de pied vers l’avant.",
+ x:["Pencher le buste du côté opposé.","Faire pivoter le pied vers le haut.","Aller trop haut en perdant le bassin."],v:"Plus facile : sans tenue en haut. Plus dur : un élastique autour des chevilles."},
+balancepad:{z:"Chevilles, proprioception",d:"Debout sur un coussin ou un oreiller plié, pieds largeur de bassin, mains sur les hanches. Un mur à portée de main.",
+ e:["Lève un pied du sol, genou à hauteur de hanche.","Tiens 30 secondes en regardant un point fixe.","Ferme les yeux sur la seconde moitié si c’est stable.","Change de jambe."],
+ a:"La cheville travaille en petits ajustements, sans être raide.",r:"Respire calmement.",p:"Hanches de niveau, épaules relâchées.",
+ x:["Se raidir en bloquant le genou.","Poser le pied libre pour se rattraper.","Retenir sa respiration."],v:"Plus facile : sur le sol, yeux ouverts. Plus dur : yeux fermés, ou touche trois points devant, sur le côté et derrière avec l’autre pied."},
 rdl1:{z:"Ischios, fessiers, bas du dos",d:"Debout sur une jambe, genou légèrement fléchi. Les bras pendent devant toi. Pose une main sur un mur au début si l’équilibre manque.",
  e:["Pousse la hanche vers l’arrière en gardant le dos plat.","Le buste descend, la jambe libre monte derrière toi dans le même alignement.","Descends jusqu’à sentir l’arrière de la cuisse s’étirer, en 3 secondes.","Serre le fessier et reviens debout."],
  a:"Buste et jambe libre presque à l’horizontale, bassin de face.",r:"Inspire en descendant, souffle en remontant.",p:"Dos plat, hanches parallèles au sol, regard quelques pas devant.",
@@ -214,6 +222,7 @@ openbook:{z:"Dos thoracique, épaules",d:"À quatre pattes, une main derrière l
 };
 // aliases : nom d’exercice (de la liste des séances) → identifiant
 var M=[
+ [/abduction de hanche/,"hipabd"],[/[ée]quilibre.*coussin/,"balancepad"],
  [/charni[èe]re.*(une jambe|unipodal)/,"rdl1"],[/dead bug/,"deadbug"],[/pogo/,"pogo"],[/tibial/,"tibraise"],[/fente.*mont[ée]e de genou/,"lungeknee"],[/mont[ée]es? de genoux?/,"kneedrive"],
  [/fente lat[ée]rale lente|adducteurs/,"adduct"],[/pont fessier.*(une jambe|pied sur la chaise)/,"bridge1"],[/pont fessier/,"bridge"],[/ischios gliss/,"hamslide"],
  [/chaise murale/,"wallsit"],[/mollet.*genou fl[ée]chi/,"calfbent"],[/mollets? contre un mur|mollet.*jambe tendue/,"calfwall"],[/mollet|montées de mollets/,"calfstep"],

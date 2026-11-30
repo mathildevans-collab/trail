@@ -1950,3 +1950,5 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
 .home-fix .home-card-head{display:none}.home-grid .home-fix h2{font-size:15px;margin:0}.home-fix p{margin:0;flex:1;font-size:13px}.home-fix-b{margin:0}.home-fix .btn{padding:6px 12px;min-height:0}
 @media(max-width:1099px){.home-sess,.home-form,.home-week,.home-segments{grid-column:span 6}}
 @media(max-width:899px){.home-sess,.home-form,.home-week,.home-segments{grid-column:1/-1}}
+.rf-note{margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:var(--bg2,rgba(0,0,0,.04));font-size:13px;line-height:1.45}
+.rf-note p{margin:0 0 5px}.rf-note p:last-child{margin:0}

@@ -85,4 +85,10 @@ A("kneedrive",{n:"Montées de genoux",l1:"Debout",l2:"Genou à hauteur de hanche
 A("lungeknee",{n:"Fente arrière, montée de genou",l1:"Fente basse",l2:"Genou levé",
  A:{anc:["l2",64],H:"auto",t:180,a:[0,0],b:[0,0],l:[88,0,90],m:[-22,-103,20],hot:["thigh","glute"]},
  B:{anc:["l2",64],H:"auto",t:180,a:[30,90],b:[-30,80],l:[0,0,90],m:[96,6,60],hot:["thigh","glute"],cont:["l"],ar:[[78,48,78,34,0]]}});
+A("hipabd",{n:"Abduction de hanche debout",l1:"Debout, de face",l2:"Jambe levée sur le côté",front:true,
+ A:{x:60,H:"auto",t:180,a:[20,100],b:[-20,-100],l:[0,0,90],m:[0,0,90]},
+ B:{x:60,H:"auto",t:180,a:[20,100],b:[-20,-100],l:[0,0,90],m:[-36,-36,90],hot:["glute"],ar:[[80,64,92,58,0]]}});
+A("balancepad",{n:"Équilibre sur coussin",l1:"Debout sur le coussin",l2:"Yeux fermés",
+ A:{anc:["l2",58],H:"auto",t:180,a:[20,20],b:[20,20],l:[0,0,90],m:[0,0,90],props:[["pad",41,34]]},
+ B:{anc:["l2",58],H:"auto",t:180,a:[20,20],b:[20,20],l:[0,0,90],m:[85,-5,90],hot:["ankle","shin"],cont:["l"],props:[["pad",41,34]]}});
 })();

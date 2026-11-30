@@ -57,6 +57,7 @@ var PROPS={
   couch:function(x,w){w=w||24; return '<rect x="'+x+'" y="'+(G-18)+'" width="'+w+'" height="18" rx="3" fill="var(--line,#ddd)" stroke="var(--muted,#8a948d)" stroke-width="1.8"/>';},
   mat:function(x,w){return '<rect x="'+x+'" y="'+(G-1.5)+'" width="'+w+'" height="3" rx="1.5" fill="var(--muted,#8a948d)" opacity=".5"/>';},
   towel:function(x,w){return '<rect x="'+x+'" y="'+(G-2.4)+'" width="'+w+'" height="2.4" rx="1.2" fill="var(--acc,#ff4b1f)" opacity=".55"/>';},
+  pad:function(x,w){w=w||34; return '<rect x="'+x+'" y="'+(G-4)+'" width="'+w+'" height="4" rx="2" fill="var(--acc,#ff4b1f)" opacity=".45"/>';},
   bag:function(x,y){return '<rect x="'+x+'" y="'+y+'" width="8" height="11" rx="2.5" fill="var(--acc,#ff4b1f)" opacity=".75"/>';}
 };
 function pose(P,cls){

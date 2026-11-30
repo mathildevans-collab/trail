@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=197;
+var APPV=198;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -751,6 +751,9 @@ function planOf(r){
   Object.keys(E).forEach(function(k){var mm=/^(\d+)-mv$/.exec(k); if(!mm||!E[k])return; var wk=weeks[+mm[1]-1]; if(!wk)return;
     wk.s.forEach(function(x){var d=E[k][x.k]; if(d!=null&&d>=0&&d<=6&&!x.race&&!x.club&&!x.bid)x.dow=+d;});
     wk.s.sort(function(a,b){return a.dow-b.dow;}); wk.moved=true;});
+  if(persoOn()){var HEAVY={A1:1,B1:1,B2:1,C1:1,C2:1}; // renfo de jambes allégé (D) la veille d’une séance clé
+    weeks.forEach(function(wk,wi){wk.s.forEach(function(x){if(!x.renfo||!HEAVY[x.renfo])return; var nd=(x.dow+1)%7, nw=x.dow===6?weeks[wi+1]:wk; if(!nw)return;
+      var nxt=nw.s.filter(function(y){return y.dow===nd&&(y.tag==="q"||y.tag==="l"||y.race);}); if(nxt.length){x.renfo="D"; x.renfoAlt=1;}});});}
   var p={r:r,m:m,start:start,n:n,weeks:weeks,end:dms(r.date),alerts:persoOn()?planAlerts(r,m,n,weeks,TRAIN_PREF):[]};
   PC[r.id]={key:key,p:p}; return p;
 }
@@ -941,7 +944,23 @@ function woFor(s,wk){ // séance guidée proposée sur toute séance de renfo ou
   return (/mobilit/i.test(txt)||s.type==="Récupération"||s.type==="Activation")?woBtns(null,0,MOBROT[(wk.n+(s.dow||0))%MOBROT.length]):"";
 }
 var WOM={};
-function woMin(kind,code){var k=kind+(code||""); if(WOM[k]==null)WOM[k]=window.WORKOUT?WORKOUT.minutes(WORKOUT.build(kind,code||null,activeRenfo(),MOB,MOBS)):(kind==="mob"?12:32); return WOM[k];} // une seule source : la durée du lecteur guidé
+// Progression du renfo : cycle de 4 semaines (0 base, 1 charge, 2 tempo lent, 3 allégée). Pliométrie réservée aux niveaux réguliers.
+function renfoStage(){try{var r=activeRace(); if(!r)return 0; var c=PC[r.id], pl=c&&c.p; if(!pl||planIdx(pl)<0)return 0; /* lit le plan déjà calculé : jamais de recalcul ici (évite une boucle) */ return (nowWeek(pl)-1)%4;}catch(e){return 0;}}
+function renfoLow(){try{var l=effLevel(TRAIN_PREF); return l==="debutant"||l==="reprise";}catch(e){return false;}}
+window.RENFO_STAGE=renfoStage; window.RENFO_LOW=renfoLow;
+function renfoNote(code){
+  var st=renfoStage(), low=renfoLow(), conf=false; try{conf=effLevel(TRAIN_PREF)==="confirme";}catch(e){}
+  var prog=code==="D"?"Séance légère : reste facile, sans courbatures le lendemain.":
+    st===3?"Semaine allégée : 2 tours seulement, mêmes exercices. Le corps assimile.":
+    st===2?"Tempo plus lent : 3 s à la descente, pause 1 s en bas. "+(conf?"Ajoute un haltère ou une kettlebell de 8 à 12 kg si c’est facile.":"Sac à dos de 5 kg si c’est facile."):
+    st===1?"Ajoute une charge légère : sac à dos de 3 à 4 kg sur les squats et les fentes.":
+    "Poids du corps, priorité à la qualité du geste.";
+  return '<div class="rf-note"><p><b>Cette semaine</b> · '+esc(prog)+'</p>'+(low&&/^(B2)$/.test(code)?'<p>Sauts remplacés par des versions sans impact tant que ton niveau n’est pas régulier.</p>':'')+
+   '<p><b>Avant</b> · 5 min d’échauffement : marche rapide, 10 cercles de chevilles par côté, 10 ponts fessiers, 8 squats lents.</p>'+
+   '<p><b>Douleur</b> · une gêne de 3/10 ou moins qui ne monte pas est acceptable. Une douleur vive ou qui augmente : arrête l’exercice.</p>'+
+   (code==="D"?'':'<p><b>Placement</b> · pas de renfo de jambes dans les 24 h avant une séance clé.</p>')+'</div>';
+}
+function woMin(kind,code){var k=kind+(code||"")+renfoStage()+(renfoLow()?"l":""); if(WOM[k]==null)WOM[k]=window.WORKOUT?WORKOUT.minutes(WORKOUT.build(kind,code||null,activeRenfo(),MOB,MOBS)):(kind==="mob"?12:32); return WOM[k];} // une seule source : la durée du lecteur guidé
 function mobOf(code){return MOBS[(code&&MOBFOR[code])||code]||MOBS.complet;}
 function woBtns(code,only,mob){ // boutons de lancement : renfo guidé + la mobilité qui lui correspond
   if(!window.WORKOUT)return "";
@@ -1804,7 +1823,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("sheet")
 document.addEventListener("click",function(e){var b=e.target.closest("[data-wo]"); if(!b||!window.WORKOUT)return; e.preventDefault(); var v=b.dataset.wo.split(":"); WORKOUT.start(v[0],v[1]||null,{RENFO:activeRenfo(),MOB:MOB,MOBS:MOBS,MOBFOR:MOBFOR,closeSheet:closeSheet});});
 function showInfo(key){
   var p=key.split(":"), h="";
-  if(p[0]==="renfo"){var R0=activeRenfo()[p[1]]; h='<h2>'+esc(R0.name)+'</h2><p class="small muted">'+esc(R0.tours)+'</p>'+woBtns(p[1])+exHTML(R0.ex)+(function(){var M=mobOf(p[1]); return '<h4 style="font-family:var(--display);margin:14px 0 4px">Mobilité après la séance · '+esc(M.name)+'</h4><p class="muted small">'+esc(M.goal)+'</p>'+exHTML(M.ex);})();}
+  if(p[0]==="renfo"){var R0=activeRenfo()[p[1]]; h='<h2>'+esc(R0.name)+'</h2><p class="small muted">'+esc(R0.tours)+'</p>'+renfoNote(p[1])+woBtns(p[1])+exHTML(R0.ex)+(function(){var M=mobOf(p[1]); return '<h4 style="font-family:var(--display);margin:14px 0 4px">Mobilité après la séance · '+esc(M.name)+'</h4><p class="muted small">'+esc(M.goal)+'</p>'+exHTML(M.ex);})();}
   else if(p[0]==="mob"){var MB=MOBS[p[1]]; if(!MB)return; h='<h2>'+esc(MB.name)+'</h2><p class="small muted">'+esc(MB.goal)+'</p>'+woBtns(null,0,p[1])+exHTML(MB.ex);}
   else if(p[0]==="loops"){var r=activeRace(), pl=planOf(r), q=p[1].split("-"), s=sessByKey(P(pl,+q[0]),q[1]); if(!s)return;
     h='<h2>Où courir près de chez toi</h2><p class="small muted">Les boucles les plus proches de '+kmS(s.km)+' km'+(s.dp>=100?' et +'+s.dp+' m':'')+'.</p>'+bestLoops(s).map(loopHTML).join("")+(s.km>16.5?'<p class="small muted" style="margin-top:8px">Pour atteindre '+kmS(s.km)+' km, enchaîne deux boucles voisines, ou ajoute des allers-retours de côtes de 500 m (+73 m).</p>':'')+'<p class="muted xs" style="margin-top:8px">Distances et dénivelés tels que publiés par chaque site. Vérifie le tracé avant de partir.</p>';}
