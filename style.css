@@ -1952,3 +1952,11 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
 @media(max-width:899px){.home-sess,.home-form,.home-week,.home-segments{grid-column:1/-1}}
 .rf-note{margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:var(--bg2,rgba(0,0,0,.04));font-size:13px;line-height:1.45}
 .rf-note p{margin:0 0 5px}.rf-note p:last-child{margin:0}
+
+/* v199 renfo : titres mobilité plus discrets, bouton de lancement chrono */
+.rf-mob .rf-tx b{font-size:14px;font-weight:700}
+.rf-mob .rf-tx small{font-size:12px}
+.rf-mob .rf-ic{width:34px;height:34px;border-radius:10px}.rf-mob .rf-ic svg{width:19px;height:19px}
+.rf-go{width:42px;height:42px;padding:0;background:var(--brand-soft);color:var(--brand);border:1px solid var(--line)}
+.rf-go svg{width:22px;height:22px}
+.rf-ic{flex:none}

@@ -1,5 +1,5 @@
 // Hors ligne : réseau d’abord, copie en cache sinon (indispensable le jour de la course).
-const C = 'thp40-v198';
+const C = 'thp40-v199';
 const SHELL = ['./', 'index.html', 'style.css?v=198', 'data.js?v=198', 'fit.js?v=198', 'app.js?v=198', 'auth.js?v=198', 'safe.js?v=198', 'csync.js?v=198', 'garmin.js?v=198', 'exo.js?v=198', 'exo-data.js?v=198', 'exo-mob.js?v=198', 'exo-txt.js?v=198', 'workout.js?v=198', 'sw-reg.js?v=198', 'supabase.min.js?v=198', 'icon.svg?v=198', 'icon-180.png?v=198', 'icon-192.png?v=198', 'icon-512.png?v=198', 'manifest.webmanifest?v=198', 'fonts/bricolage-grotesque-latin-400-normal.woff2', 'fonts/bricolage-grotesque-latin-500-normal.woff2', 'fonts/bricolage-grotesque-latin-600-normal.woff2', 'fonts/bricolage-grotesque-latin-700-normal.woff2', 'fonts/bricolage-grotesque-latin-800-normal.woff2', 'fonts/jetbrains-mono-latin-700-normal.woff2', 'fonts/hanken-grotesk-latin-400-normal.woff2', 'fonts/jetbrains-mono-latin-400-normal.woff2', 'fonts/jetbrains-mono-latin-500-normal.woff2', 'fonts/jetbrains-mono-latin-800-normal.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
