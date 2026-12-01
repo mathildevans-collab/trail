@@ -218,7 +218,7 @@ function insights(A){
 
 // ---------- graphiques (SVG) ----------
 function chart(o){ // o: {series:[{pts,color,w,dash,dots,area}], x0,x1, ylo,yhi, fmt, band:[lo,hi], H, ref}
-  var W=320, H=o.H||140, pl=30, pr=8, pt=8, pb=20, lo=Infinity, hi=-Infinity;
+  var WIDE=(typeof innerWidth!=="undefined"&&innerWidth>=900), W=WIDE?760:320, H=o.H||(WIDE?170:140), pl=WIDE?40:30, pr=WIDE?14:8, pt=12, pb=WIDE?24:20, FS=WIDE?11:9, lo=Infinity, hi=-Infinity, cid="gc"+(++GCID);
   o.series.forEach(function(s){s.pts.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);});});
   if(o.band){lo=Math.min(lo,o.band[0]);hi=Math.max(hi,o.band[1]);} if(o.ref!=null){lo=Math.min(lo,o.ref);hi=Math.max(hi,o.ref);}
   if(o.ylo!=null)lo=Math.min(lo,o.ylo); if(o.yhi!=null)hi=Math.max(hi,o.yhi);
@@ -226,13 +226,17 @@ function chart(o){ // o: {series:[{pts,color,w,dash,dots,area}], x0,x1, ylo,yhi,
   var x0=o.x0, x1=o.x1; function X(n){return pl+(W-pl-pr)*(n-x0)/Math.max(1,x1-x0);} function Y(v){return pt+(H-pt-pb)*(1-(v-lo)/span);}
   var g='<svg viewBox="0 0 '+W+' '+H+'" class="fm-svg" role="img" aria-label="'+esc(o.label||"")+'">';
   var raw=span/3, mag=Math.pow(10,Math.floor(Math.log10(raw))), step=[1,2,2.5,5,10].map(function(m){return m*mag;}).filter(function(s){return s>=raw;})[0]||raw, fmt=o.fmt||function(v){return String(Math.round(v*100)/100).replace(".",",");};
-  for(var tv=Math.ceil(lo/step)*step;tv<=hi;tv+=step)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(tv).toFixed(1)+'" y2="'+Y(tv).toFixed(1)+'" stroke="var(--line)" stroke-width=".6"/><text x="'+(pl-5)+'" y="'+(Y(tv)+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="var(--muted)">'+fmt(tv)+'</text>';
+  for(var tv=Math.ceil(lo/step)*step;tv<=hi;tv+=step)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(tv).toFixed(1)+'" y2="'+Y(tv).toFixed(1)+'" stroke="var(--line)" stroke-width=".8" stroke-dasharray="2 4"/><text x="'+(pl-5)+'" y="'+(Y(tv)+3).toFixed(1)+'" text-anchor="end" font-size="'+FS+'" fill="var(--muted)">'+fmt(tv)+'</text>';
   if(o.band)g+='<rect x="'+pl+'" width="'+(W-pl-pr)+'" y="'+Y(o.band[1]).toFixed(1)+'" height="'+Math.max(0,Y(o.band[0])-Y(o.band[1])).toFixed(1)+'" fill="var(--brand)" opacity=".12"/>';
   if(o.ref!=null)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(o.ref).toFixed(1)+'" y2="'+Y(o.ref).toFixed(1)+'" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>';
-  o.series.forEach(function(s){if(!s.pts.length)return;
+  var defs=""; o.series.forEach(function(s,k){if(s.area&&s.pts.length>1)defs+='<linearGradient id="'+cid+'a'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+s.color+'" stop-opacity=".28"/><stop offset="1" stop-color="'+s.color+'" stop-opacity="0"/></linearGradient>';});
+  if(defs)g+='<defs>'+defs+'</defs>';
+  o.series.forEach(function(s,k){if(!s.pts.length)return;
+    if(s.area&&!s.dots&&s.pts.length>1){var ap=s.pts.map(function(p,j){return (j?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1);}).join(""); g+='<path d="'+ap+'L'+X(s.pts[s.pts.length-1][0]).toFixed(1)+" "+Y(lo).toFixed(1)+'L'+X(s.pts[0][0]).toFixed(1)+" "+Y(lo).toFixed(1)+'Z" fill="url(#'+cid+'a'+k+')"/>';}
     if(s.dots)s.pts.forEach(function(p){g+='<circle cx="'+X(p[0]).toFixed(1)+'" cy="'+Y(p[1]).toFixed(1)+'" r="'+(s.r||1.8)+'" fill="'+s.color+'" opacity="'+(s.op||.45)+'"/>';});
-    else g+='<path d="'+s.pts.map(function(p,k){return (k&&p[0]-s.pts[k-1][0]<=(o.gap||21)?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1);}).join("")+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.w||2)+'" stroke-linejoin="round" stroke-linecap="round"'+(s.dash?' stroke-dasharray="'+s.dash+'"':'')+'/>';});
-  [x0,Math.round((x0+x1)/2),x1].forEach(function(n,j){g+='<text x="'+X(n).toFixed(1)+'" y="'+(H-5)+'" text-anchor="'+(j===0?"start":j===2?"end":"middle")+'" font-size="9" fill="var(--muted)">'+dateS(n)+'</text>';});
+    else g+='<path d="'+s.pts.map(function(p,k){return (k&&p[0]-s.pts[k-1][0]<=(o.gap||21)?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1);}).join("")+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.w||2)+'" stroke-linejoin="round" stroke-linecap="round"'+(s.dash?' stroke-dasharray="'+s.dash+'"':'')+'/>';
+    if(!s.dots&&s.w>=2.2){var lp=s.pts[s.pts.length-1]; g+='<circle cx="'+X(lp[0]).toFixed(1)+'" cy="'+Y(lp[1]).toFixed(1)+'" r="'+(WIDE?4.5:3.6)+'" fill="'+s.color+'" stroke="var(--card)" stroke-width="2"/>';}});
+  [x0,Math.round((x0+x1)/2),x1].forEach(function(n,j){g+='<text x="'+X(n).toFixed(1)+'" y="'+(H-5)+'" text-anchor="'+(j===0?"start":j===2?"end":"middle")+'" font-size="'+FS+'" fill="var(--muted)">'+dateS(n)+'</text>';});
   return g+'</svg>';
 }
 function roll(pts,k){return pts.map(function(p,i){var a=pts.slice(Math.max(0,i-k+1),i+1).map(function(q){return q[1];}); return [p[0],mean(a)];});}
@@ -250,7 +254,7 @@ function empty(busy){
     '<p class="small muted" style="margin:10px 0 0">Choisis le .zip reçu de Garmin tel quel, ou les fichiers .json qu’il contient (plusieurs à la fois). Le fichier est lu sur ce téléphone : rien n’est envoyé, seul un résumé par jour est gardé.</p></div>'+
     '<div class="card"><h2>Obtenir l’export</h2><ol class="small g-ol"><li>Sur garmin.com, connecte-toi à ton compte Garmin.</li><li>Va dans Confidentialité, Gestion des données, « Exporter vos données », puis « Demander l’exportation des données ».</li><li>Garmin envoie un lien par mail (de quelques minutes à 48 h). Télécharge le .zip sur le téléphone, puis importe-le ici.</li></ol></div>';
 }
-var GTAB="perf";
+var GTAB="perf", GCID=0;
 function setTab(t){GTAB=t;}
 function html(ctx){
   ctx=ctx||{}; if(ctx.busy||!G)return empty(ctx.busy);
@@ -298,13 +302,13 @@ function html(ctx){
   // efficacité
   if(A.eff.length>=3){var ep=A.eff, mm=roll(ep,3);
     h+='<div class="card"><h2>Efficacité aérobie</h2><div class="fm-top num"><div><span>Actuelle</span><b style="color:var(--brand)">'+(A.effNow?String(Math.round(A.effNow*100)/100).replace(".",","):"–")+'</b></div><div><span>Vs 4 sem.</span><b>'+(A.effChg==null?"–":(A.effChg>=0?"+":"−")+Math.abs(Math.round(A.effChg))+'<small style="font-size:18px"> %</small>')+'</b></div><div><span>Cadence</span><b>'+(A.cad?Math.round(A.cad):"–")+'</b></div></div>'+
-      chart({series:[{pts:ep,color:"var(--muted)",dots:true},{pts:mm,color:"var(--brand)",w:2.4}],gap:45,x0:A.ref-56,x1:A.ref,label:"Mètres par battement de cœur, 8 semaines"})+
+      chart({series:[{pts:ep,color:"var(--muted)",dots:true},{pts:mm,color:"var(--brand)",w:2.8,area:true}],gap:45,x0:A.ref-56,x1:A.ref,label:"Mètres par battement de cœur, 8 semaines"})+
       '<p class="small muted" style="margin:8px 0 0">'+key("var(--brand)","moyenne de 3 sorties",1)+key("var(--muted)","une sortie")+'<br>Mètres parcourus par battement de cœur, à l’allure corrigée de la pente : plus c’est haut, plus ton moteur est efficace. Cadence en pas par minute (8 dernières semaines).</p></div>';}
   cP+=h;h="";
   // VO2max + prédictions
   if(A.vo2Now||A.pred){h+='<div class="card"><h2>VO2max et prédictions</h2>';
     if(A.vo2Now){h+='<div class="fm-top num"><div><span>VO2max</span><b style="color:var(--brand)">'+A.vo2Now+'</b></div><div><span>Il y a 8 sem.</span><b>'+A.vo2Old+'</b></div><div><span>Écart</span><b>'+sgn(A.vo2Now-A.vo2Old)+'</b></div></div>';
-      if(A.vo2.length>=2)h+=chart({series:[{pts:A.vo2,color:"var(--brand)",w:2.4}],gap:9999,x0:A.ref-56,x1:A.ref,fmt:function(v){return String(Math.round(v));},label:"VO2max"});}
+      if(A.vo2.length>=2)h+=chart({series:[{pts:A.vo2,color:"var(--brand)",w:2.8,area:true}],gap:9999,x0:A.ref-56,x1:A.ref,fmt:function(v){return String(Math.round(v));},label:"VO2max"});}
     if(A.pred){var nm=["5 km","10 km","Semi","Marathon"]; h+='<table class="g-tab num"><thead><tr><th><span class="sr">Distance</span></th><th>Prédit</th><th>Allure</th>'+(A.predOld?'<th>Il y a 8 sem.</th>':'')+'</tr></thead><tbody>'+
       A.pred.map(function(t,k){if(!t)return ""; var d=[5,10,21.0975,42.195][k]; return '<tr><td>'+nm[k]+'</td><td><b>'+clock(t)+'</b></td><td>'+pace(t/d)+'</td>'+(A.predOld?'<td>'+(A.predOld[k]?(t<=A.predOld[k]?'<span class="g-up">−':'<span class="g-dn">+')+clock(Math.abs(t-A.predOld[k]))+'</span>':'–')+'</td>':'')+'</tr>';}).join("")+'</tbody></table><p class="small muted" style="margin:6px 0 0">Prédictions route de la montre au '+dateS(A.predN)+'.</p>';}
     h+='</div>';}
@@ -313,16 +317,16 @@ function html(ctx){
   if(A.acu.length>=7){var ld=A.load, st=A.status;
     h+='<div class="card"><h2>Charge Garmin</h2><div class="fm-top num"><div><span>Aiguë</span><b style="color:var(--acc-ink)">'+(ld?ld.acu:"–")+'</b></div><div><span>Chronique</span><b style="color:var(--brand)">'+(ld&&ld.chr!=null?ld.chr:"–")+'</b></div><div><span>Ratio</span><b>'+(ld&&ld.acwr!=null?f1(ld.acwr):"–")+'</b></div></div>'+
       (ld&&ld.as&&ACWR[ld.as]?'<span class="chip '+ACWR[ld.as][1]+'">Charge '+ACWR[ld.as][0].toLowerCase()+'</span> ':'')+(st?'<span class="chip '+(STATUS_LVL[st]||"")+'">Statut : '+(STATUS[st]||st)+'</span>':'')+
-      '<div style="margin-top:10px">'+chart({series:[{pts:A.chr,color:"var(--brand)",w:2.4},{pts:A.acu,color:"var(--acc)",w:1.8,dash:"5 3"}],x0:A.ref-120,x1:A.ref,ylo:0,fmt:function(v){return String(Math.round(v));},label:"Charge aiguë et chronique, 4 mois"})+'</div>'+
+      '<div style="margin-top:10px">'+chart({series:[{pts:A.chr,color:"var(--brand)",w:2.8,area:true},{pts:A.acu,color:"var(--acc)",w:1.8,dash:"5 3"}],x0:A.ref-120,x1:A.ref,ylo:0,fmt:function(v){return String(Math.round(v));},label:"Charge aiguë et chronique, 4 mois"})+'</div>'+
       '<p class="small muted" style="margin:8px 0 0">'+key("var(--brand)","chronique (4 sem.)",1)+key("var(--acc)","aiguë (7 j)")+'<br>Ratio aiguë/chronique : 0,8 à 1,3 = progression sûre ; au-delà de 1,5 = risque de blessure.';
     var sc=Object.keys(A.statusCount); if(sc.length)h+=' Statut sur 30 jours : '+sc.sort(function(a,b){return A.statusCount[b]-A.statusCount[a];}).map(function(k){return (STATUS[k]||k).toLowerCase()+' '+A.statusCount[k]+' j';}).join(", ")+'.';
     h+='</p></div>';}
   cC+=h;h="";
   // récupération
   if(A.rhr.length>=7||A.hrv.length||A.sleepLast){h+='<div class="card"><h2>Récupération</h2><div class="fm-top num"><div><span>FC repos</span><b style="color:var(--brand)">'+(A.rhrNow?Math.round(A.rhrNow):"–")+'</b></div><div><span>VFC nuit</span><b>'+(A.hrvNow?Math.round(A.hrvNow):"–")+'</b></div><div><span>Disponibilité</span><b>'+(A.tr?Math.round(A.tr):"–")+'</b></div></div>';
-    if(A.rhr.length>=7){h+='<h3 class="sub" style="margin:6px 0 4px">FC de repos (bpm)</h3>'+chart({series:[{pts:A.rhr,color:"var(--muted)",dots:true,r:1.3,op:.35},{pts:roll(A.rhr,7),color:"var(--brand)",w:2.2}],x0:A.ref-56,x1:A.ref,fmt:function(v){return String(Math.round(v));},label:"Fréquence cardiaque de repos"})+
+    if(A.rhr.length>=7){h+='<h3 class="sub" style="margin:6px 0 4px">FC de repos (bpm)</h3>'+chart({series:[{pts:A.rhr,color:"var(--muted)",dots:true,r:1.3,op:.35},{pts:roll(A.rhr,7),color:"var(--brand)",w:2.8,area:true}],x0:A.ref-56,x1:A.ref,fmt:function(v){return String(Math.round(v));},label:"Fréquence cardiaque de repos"})+
       '<p class="small muted" style="margin:6px 0 0">Moyenne 7 jours. Habituelle : '+(A.rhrBase?Math.round(A.rhrBase)+' bpm':'–')+'. Une hausse de 4-5 bpm sur plusieurs jours signale fatigue, maladie ou manque de sommeil.</p>';}
-    if(A.hrv.length>=7){h+='<h3 class="sub" style="margin:14px 0 4px">VFC nocturne (ms)</h3>'+chart({series:[{pts:A.hrv,color:"var(--muted)",dots:true,r:1.3,op:.35},{pts:roll(A.hrv,7),color:"var(--down)",w:2.2}],x0:A.ref-56,x1:A.ref,band:A.hrvBand,fmt:function(v){return String(Math.round(v));},label:"Variabilité de la fréquence cardiaque"})+
+    if(A.hrv.length>=7){h+='<h3 class="sub" style="margin:14px 0 4px">VFC nocturne (ms)</h3>'+chart({series:[{pts:A.hrv,color:"var(--muted)",dots:true,r:1.3,op:.35},{pts:roll(A.hrv,7),color:"var(--down)",w:2.8,area:true}],x0:A.ref-56,x1:A.ref,band:A.hrvBand,fmt:function(v){return String(Math.round(v));},label:"Variabilité de la fréquence cardiaque"})+
       '<p class="small muted" style="margin:6px 0 0">Moyenne 7 jours'+(A.hrvBand?', bande verte = ta plage normale selon Garmin':'')+'. Plus haute = mieux récupérée.</p>';}
     h+=tiles([[A.bbh?Math.round(A.bbh):"–","Body Battery max"],[A.str?Math.round(A.str):"–","Stress moyen"],[A.trLast?A.trLast[1]:"–","Dispo. dernière"]]).replace('fm-tiles','fm-tiles g-mt');
     h+='<p class="small muted" style="margin:6px 0 0">Moyennes des 8 dernières semaines. Disponibilité à l’entraînement sur 100.</p></div>';}
@@ -330,7 +334,7 @@ function html(ctx){
   // sommeil
   h+='<div class="card"><h2>Sommeil · mois en cours</h2>';
   if(A.sleep){h+=tiles([[hmS(A.sleep.avg),"Durée moy."],[A.sleep.score?Math.round(A.sleep.score):"–","Score"],[A.sleep.short+'<small> / '+A.sleepN+'</small>',"Nuits &lt; 7 h"],[Math.round(A.sleep.deep*100)+'<small> %</small>',"Profond"],[Math.round(A.sleep.rem*100)+'<small> %</small>',"Paradoxal"],[String(A.sleepN),"Nuits mesurées"]]);
-    if(A.sleepSer.length>=4)h+='<h3 class="sub" style="margin:14px 0 4px">Heures par nuit, mois en cours</h3>'+chart({series:[{pts:A.sleepSer,color:"var(--muted)",dots:true,r:1.6,op:.5},{pts:roll(A.sleepSer,3),color:"var(--down)",w:2.2}],x0:A.ms,x1:A.ref,ref:8,gap:4,fmt:function(v){return f1(v);},label:"Sommeil du mois"})+'<p class="small muted" style="margin:6px 0 0">Pointillés : 8 h. En période de charge, vise 8 h et plus.</p>';}
+    if(A.sleepSer.length>=4)h+='<h3 class="sub" style="margin:14px 0 4px">Heures par nuit, mois en cours</h3>'+chart({series:[{pts:A.sleepSer,color:"var(--muted)",dots:true,r:1.6,op:.5},{pts:roll(A.sleepSer,3),color:"var(--down)",w:2.8,area:true}],x0:A.ms,x1:A.ref,ref:8,gap:4,fmt:function(v){return f1(v);},label:"Sommeil du mois"})+'<p class="small muted" style="margin:6px 0 0">Pointillés : 8 h. En période de charge, vise 8 h et plus.</p>';}
   else h+='<p class="small muted" style="margin:0">'+(A.sleepLast?'Aucune nuit mesurée ce mois-ci (dernière le '+dateL(A.sleepLast)+').':'Aucune nuit dans l’export.')+' Porte la montre la nuit pour suivre sommeil et VFC.</p>';
   h+='</div>';
   cR+=h;h="";

@@ -2001,7 +2001,7 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
 .gm-compact .btn{padding:7px 12px;min-height:36px;font-size:13px}
 .gm-compact .fm-top{gap:6px}.gm-compact .fm-top b{font-size:18px}.gm-compact .fm-tiles{gap:6px}.gm-compact .fm-tiles b{font-size:16px}
 .gm-compact .chip{font-size:11px;padding:2px 8px}.gm-compact .g-chips{gap:4px}
-.gm-compact .wm-plot,.gm-compact .fm-svg{max-height:150px}
+.gm-compact .wm-plot{max-height:150px}.gm-compact .fm-svg{max-height:none}
 @media(max-width:600px){
   .rf-tx b{font-size:14px;line-height:1.25}
   .rf-tx small,.rf-mob .rf-tx small{font-size:12px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip}
@@ -2083,4 +2083,13 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
   .gx-hero .gx-k:nth-child(3){border-left:0}
   .gm-compact .fm-top{gap:18px}
   .gx-d{margin-top:12px}
+}
+
+/* v211 ordinateur : graphiques plus présents, marge au-dessus des onglets */
+.gx-main .gx-seg{margin-top:20px}
+@media(min-width:900px){
+  .gm-compact .fm-svg{width:100%;height:auto;margin-top:6px}
+  .gm-compact .wm-plot{max-height:190px}.gm-compact .fm-bars{gap:10px}
+  .gm-compact .gx>.card{padding:18px 20px}
+  .gm-compact .gx>.card>h2{font-size:16px}
 }
