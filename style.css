@@ -1982,3 +1982,28 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
   .wo-in:not(.wo-end) .wo-reps{margin:0}.wo-in:not(.wo-end) .wo-reps b{font-size:54px}
 }
 @media (min-width:900px) and (orientation:landscape){.wo-in:not(.wo-end) .wo-mus{justify-content:flex-start;margin:4px 0 0}.wo-in:not(.wo-end)>.wo-tbw{display:flex;justify-content:flex-start}.wo-in:not(.wo-end)>.wo-tbw .wo-tb{align-self:flex-start;margin:0}}
+
+/* v208 compact : Accueil, Forme > Garmin, titres renfo/mobilité lisibles sur téléphone */
+.home-grid{gap:8px}.home-grid .home-card{padding:9px 13px}
+.home-card-head{margin-bottom:0}.home-grid .home-card h2{font-size:15px}
+.home-grid .home-sess>h2{font-size:19px;margin:2px 0 1px}
+.home-week-km b{font-size:22px}.home-week-stats{margin-top:4px}.home-week-stats b{font-size:14px}.home-week-stats span,.home-week-stats small{font-size:11px}
+.home-form .home-chart text,.home-week .home-chart text{font-size:15px}
+.home-chart{margin-top:4px}.home-chart-legend{font-size:11px}
+.home-form-score b{font-size:18px}.home-form .home-reco{font-size:13px;line-height:1.35}
+.home-grid .home-card .small,.home-grid .home-card p{font-size:13px}
+.home-grid .btn{padding:6px 12px;min-height:34px;font-size:13px}
+.gm-compact{display:grid;gap:8px}
+.gm-compact>.card,.gm-compact .card{padding:10px 13px;margin:0}
+.gm-compact h2{font-size:15px;margin:0 0 4px}.gm-compact h3{font-size:13px;margin:6px 0 2px}
+.gm-compact .small,.gm-compact p,.gm-compact li{font-size:12.5px;line-height:1.38}
+.gm-compact p{margin:3px 0}.gm-compact ol{margin:4px 0;padding-left:18px}
+.gm-compact .btn{padding:7px 12px;min-height:36px;font-size:13px}
+.gm-compact .fm-top{gap:6px}.gm-compact .fm-top b{font-size:18px}.gm-compact .fm-tiles{gap:6px}.gm-compact .fm-tiles b{font-size:16px}
+.gm-compact .chip{font-size:11px;padding:2px 8px}.gm-compact .g-chips{gap:4px}
+.gm-compact .wm-plot,.gm-compact .fm-svg{max-height:150px}
+@media(max-width:600px){
+  .rf-tx b{font-size:14px;line-height:1.25}
+  .rf-tx small,.rf-mob .rf-tx small{font-size:12px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip}
+  .rf-card .rf-tx{padding-right:2px}
+}

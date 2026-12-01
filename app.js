@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=207;
+var APPV=208;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -1066,7 +1066,7 @@ function hcPath(pts,clampLo,clampHi){ // courbe lisse sans dépassement
   return d;
 }
 function homeChart(series,labels,min,max,aria,opts){ // courbes façon Strava : lisses, aire dégradée, repères à droite, lecture au toucher
-  opts=opts||{}; var id="hc"+(++HCID), W=560,H=186,L=10,R=512,T=14,B=150,span=Math.max(1e-6,max-min),n=Math.max(2,labels.length), fmt=opts.fmt||function(v){return String(Math.round(v));};
+  opts=opts||{}; var id="hc"+(++HCID), W=560,H=opts.H||186,L=10,R=512,T=14,B=(opts.H||186)-36,span=Math.max(1e-6,max-min),n=Math.max(2,labels.length), fmt=opts.fmt||function(v){return String(Math.round(v));};
   function xy(v,i){return [L+(R-L)*i/(n-1),T+(max-v)/span*(B-T)];}
   var h='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(aria)+'"><defs>';
   series.forEach(function(sr,k){if(sr.fill)h+='<linearGradient id="'+id+'g'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hc-st '+sr.cls+'" stop-opacity=".34"/><stop offset="1" class="hc-st '+sr.cls+'" stop-opacity="0"/></linearGradient>';});
@@ -1159,7 +1159,7 @@ function vHome(){
     fmin-=margin;fmax+=margin;
     fcard+='<div class="home-form-score"><b>'+st[0]+'</b><span class="chip '+st[1]+'">Fraîcheur '+(z.z>=0?"+":"")+Math.round(z.z)+'</span></div>';
     formeSynth(z,fs.pts); fcard+='<p class="home-reco">'+esc(LASTRECO)+'</p><p class="small muted">Forme '+Math.round(z.f)+' · Fatigue '+Math.round(z.a)+'</p>';
-    fcard+=homeChart([{cls:"form",name:"Forme",values:formVals,fill:true},{cls:"fatigue",name:"Fatigue",values:fatVals},{cls:"fresh",name:"Fraîcheur",values:freshVals}],formLabels,fmin,fmax,"Évolution de la forme, de la fatigue et de la fraîcheur sur les 28 derniers jours",{tips:formTips});
+    fcard+=homeChart([{cls:"form",name:"Forme",values:formVals,fill:true},{cls:"fatigue",name:"Fatigue",values:fatVals},{cls:"fresh",name:"Fraîcheur",values:freshVals}],formLabels,fmin,fmax,"Évolution de la forme, de la fatigue et de la fraîcheur sur les 28 derniers jours",{tips:formTips,H:150});
     fcard+=homeLegend([["form","Forme"],["fatigue","Fatigue"],["fresh","Fraîcheur"]]);
     fcard+='<p class="xs muted" style="margin:8px 0 0">28 derniers jours · '+fs.n+' sorties. Fraîcheur = forme moins fatigue.</p>';
   }else fcard+='<p class="small muted">Tes indicateurs apparaîtront après la synchronisation de tes premières sorties Strava.</p><button class="btn sm" data-act="sync">Synchroniser Strava</button>';
@@ -1192,7 +1192,7 @@ function vHome(){
   var chartMax=Math.max.apply(null,actCum.concat(plCum).filter(function(v){return v!=null;}).concat([1]))*1.12;
   h+='<section class="card home-card home-week"><div class="home-card-head"><h2>Récap de ta semaine</h2><span class="eyebrow">'+(wk?'Semaine '+w:'Activité')+'</span></div>';
   h+='<div class="home-week-km"><b>'+kmS(actual.km)+'</b><span>'+(planned?' / '+kmS(planned)+' km':' km faits')+'</span></div>';
-  h+=homeChart([{cls:"planned",name:"Prévus",values:wk?plCum:[null,null,null,null,null,null,null]},{cls:"actual",name:"Réalisés",values:actCum,fill:true}],weekLabels,0,chartMax,"Kilomètres cumulés réalisés et prévus sur la semaine",{tips:weekTips,unit:"km",fmt:function(v){return kmS(Math.round(v));}});
+  h+=homeChart([{cls:"planned",name:"Prévus",values:wk?plCum:[null,null,null,null,null,null,null]},{cls:"actual",name:"Réalisés",values:actCum,fill:true}],weekLabels,0,chartMax,"Kilomètres cumulés réalisés et prévus sur la semaine",{tips:weekTips,H:124,unit:"km",fmt:function(v){return kmS(Math.round(v));}});
   h+=homeLegend([["actual","Réalisés"],["planned","Prévus"]]);
   h+='<div class="home-week-stats"><div><b>+'+nb(actual.dp)+' m</b><span>D+ réalisé</span></div><div><b>+'+nb(plannedDp)+' m</b><span>D+ prévu</span></div><div><b>'+actual.n+'</b><span>sortie'+(actual.n>1?'s':'')+'</span></div></div></section>';
   // Segments Strava : reprend les segments sauvegardés et les actions de recherche déjà présentes.
@@ -2147,16 +2147,12 @@ function fitBody(card){
   var st=z.z>15?["Très frais","ok","Tu es reposée : bon moment pour une séance de qualité ou une course."]:z.z>5?["Frais","ok","Tu récupères bien, tu peux charger un peu."]:z.z>=-10?["Équilibré","ok","Charge et récupération sont en phase."]:z.z>=-25?["Chargée","warn","Tu accumules de la fatigue : garde les séances faciles vraiment faciles."]:["Surcharge","bad","Fatigue très élevée : allège les prochains jours."];
   h+='<div class="card fm"><h2>Forme et fraîcheur</h2><div class="chip '+st[1]+'">'+st[0]+'</div>'+formeSynth(z,pts)+'<div class="fm-top num"><div><span>Forme</span><b style="color:var(--brand)">'+Math.round(z.f)+'</b></div><div><span>Fatigue</span><b style="color:var(--acc-ink)">'+Math.round(z.a)+'</b></div><div><span>Fraîcheur</span><b style="color:var(--down)">'+(z.z>=0?"+":"−")+Math.abs(Math.round(z.z))+'</b></div></div>'+
     '<p class="small muted" style="margin:8px 0 8px">'+st[2]+'</p>';
-  var W=320, H=150, pl=30, pr=8, pt=8, pb=20, lo=0, hi=0; view.forEach(function(q){lo=Math.min(lo,q.z);hi=Math.max(hi,q.f,q.a,q.z);});
-  var span=hi-lo||1; lo-=span*.06; hi+=span*.06; span=hi-lo;
-  function X(k){return pl+(W-pl-pr)*k/Math.max(1,N-1);} function Y(v){return pt+(H-pt-pb)*(1-(v-lo)/span);}
-  function path(f){return view.map(function(q,k){return (k?"L":"M")+X(k).toFixed(1)+" "+Y(q[f]).toFixed(1);}).join("");}
-  var g='<svg viewBox="0 0 '+W+' '+H+'" class="fm-svg" role="img" aria-label="Courbes de forme, fatigue et fraîcheur sur '+N+' jours">';
-  var step=Math.max(10,Math.ceil(span/4/10)*10), t0=Math.ceil(lo/step)*step;
-  for(var tv=t0;tv<=hi;tv+=step)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(tv).toFixed(1)+'" y2="'+Y(tv).toFixed(1)+'" stroke="var(--line)" stroke-width="'+(tv===0?1.4:.6)+'"'+(tv===0?' stroke-dasharray="2 3"':'')+'/><text x="'+(pl-5)+'" y="'+(Y(tv)+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="var(--muted)">'+tv+'</text>';
-  g+='<path d="'+path("f")+'" fill="none" stroke="var(--brand)" stroke-width="2.2" stroke-linejoin="round"/><path d="'+path("a")+'" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-dasharray="5 3"/><path d="'+path("z")+'" fill="none" stroke="var(--down)" stroke-width="1.8"/>';
-  [0,Math.floor((N-1)/2),N-1].forEach(function(k,j){var dd=new Date(view[k].d*864e5); g+='<text x="'+X(k).toFixed(1)+'" y="'+(H-5)+'" text-anchor="'+(j===0?"start":j===2?"end":"middle")+'" font-size="9" fill="var(--muted)">'+dd.getUTCDate()+" "+MON[dd.getUTCMonth()]+'</text>';});
-  h+=g+'</svg><p class="small muted" style="margin:8px 0 0"><i class="wm-key" style="background:var(--brand);margin-left:0"></i>forme <i class="wm-key" style="background:var(--acc);margin-left:10px"></i>fatigue <i class="wm-key" style="background:var(--down);margin-left:10px"></i>fraîcheur</p>'+
+  // même graphique que l’Accueil (courbes lisses, aire dégradée, lecture au toucher), sur les 60 derniers jours
+  var todayN=Math.round(todayUTC()/DAY), byDay={}; pts.forEach(function(p){byDay[p.d]=p;});
+  var fV=[],aV=[],zV=[],lab=[],tips=[],all=[],D=60;
+  for(var di=0;di<D;di++){var dd0=todayN-(D-1)+di, pp=byDay[dd0]||null; fV.push(pp?pp.f:null);aV.push(pp?pp.a:null);zV.push(pp?pp.z:null); tips.push(fmtD(dd0*DAY)); lab.push(di%10===0||di===D-1?String(new Date(dd0*DAY).getUTCDate()):""); if(pp)all.push(pp.f,pp.a,pp.z);}
+  var gmin=all.length?Math.min.apply(null,all):0, gmax=all.length?Math.max.apply(null,all):1, gm=Math.max(3,(gmax-gmin)*0.08);
+  h+=homeChart([{cls:"form",name:"Forme",values:fV,fill:true},{cls:"fatigue",name:"Fatigue",values:aV},{cls:"fresh",name:"Fraîcheur",values:zV}],lab,gmin-gm,gmax+gm,"Évolution de la forme, de la fatigue et de la fraîcheur sur les 60 derniers jours",{tips:tips,H:200})+homeLegend([["form","Forme"],["fatigue","Fatigue"],["fresh","Fraîcheur"]])+
     '<p class="small muted" style="margin:8px 0 0">Calcul estimé à partir de la durée et de la fréquence cardiaque de tes sorties (formule de Banister, 42 j / 7 j)'+(S.est?' ; '+S.est+' sortie'+(S.est>1?'s':'')+' sans fréquence cardiaque estimée'+(S.est>1?'s':'')+' d’après la durée et le D+':'')+'. Ce n’est pas la valeur Strava ni Garmin.</p></div>';
   return card?h:h.replace('<div class="card fm"><h2>Forme et fraîcheur</h2>',"").replace(/<\/div>$/,""); // dans la projection : sans carte ni titre
 }
@@ -2217,7 +2213,7 @@ document.addEventListener("toggle",function(e){var t=e.target; if(t&&t.classList
 function vForme(){
   var h=header("Ton suivi","Forme")+'<div class="wm-seg fm-sub" role="tablist" aria-label="Source">'+
     [["strava","Strava"],["garmin","Garmin"]].map(function(x){return '<button role="tab" data-fsub="'+x[0]+'" aria-selected="'+(FSUB===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>';
-  if(FSUB==="garmin"){var r=activeRace(); return h+(window.GARMIN?GARMIN.html({busy:GBUSY,race:r?{name:r.name,km:+r.km||0,dp:+r.dp||0,goal:goalOf(r)}:null}):'<div class="card"><p class="small muted" style="margin:0">Module Garmin non chargé : recharge la page.</p></div>');}
+  if(FSUB==="garmin"){var r=activeRace(); return h+(window.GARMIN?'<div class="gm-compact">'+GARMIN.html({busy:GBUSY,race:r?{name:r.name,km:+r.km||0,dp:+r.dp||0,goal:goalOf(r)}:null})+'</div>':'<div class="card"><p class="small muted" style="margin:0">Module Garmin non chargé : recharge la page.</p></div>');}
   return h+vFormeStrava();
 }
 // Synthèse en clair : traduit forme / fatigue / fraîcheur en une phrase et une consigne liée à la prochaine séance du plan.
