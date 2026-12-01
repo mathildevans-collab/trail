@@ -287,3 +287,7 @@ Ajouts du 28 nov. (suite) :
 - **Jamais en semaine de course, de course B ou d'affûtage.**
 - **Séances trop courtes.** Un footing de moins de 5 km est porté à 5 km pour un régulier ou un confirmé, tant que le plafond de la semaine le permet.
 - **Profils `legacy`** (comptes créés avant le questionnaire). Leur plan ne change pas. Un bandeau en haut de l'Accueil leur propose de renseigner leur profil (1 minute). Une fois enregistré, les nouvelles règles s'appliquent.
+- **Sortie longue.** Elle ne repart pas sous 85 % de la dernière sortie longue réelle (Strava), puis ne redescend pas sous 97 % de celle de la semaine de charge précédente. Plafonds habituels et +10 % par semaine inchangés.
+- **Dénivelé trail.** Le D+ de la semaine ne redescend pas sous 90 % de la précédente (hors allégée et affûtage) ; il est rendu à la sortie longue. En cas d'excès, on retire d'abord à la séance de qualité (jusqu'à 40 %), puis à la sortie longue.
+- **Enchaînements sur 2 jours** (confirmés trail, 5 sorties ou plus) : une semaine de charge sur 3 en phase spécifique, au lieu d'une sur 4.
+- **Trail moyen, phase spécifique :** cycle de séances clés côtes enchaînées, descentes, tempo, côtes enchaînées, descentes.
