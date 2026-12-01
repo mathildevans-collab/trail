@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=205;
+var APPV=206;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -275,7 +275,7 @@ function genWeek(w,n,taper,r,m){
   else{var st=1; for(var x=1;x<w;x++)if(phaseName(x,n,taper)!==ph)st=x+1; var fam=persoOn()?famOf(L,m.dp,TRAIN_PREF).id:"", CY=(CYCF[fam]||CYC)[ph]||CYC[ph], T=CY[(w-st)%CY.length]; if(persoOn()&&T==="desc"&&w<4)T="cotes";
     if(flat){if(T==="cotes")T="fartlek"; if(T==="paires")T="courtes"; if(T==="desc")T="tempo";}
     else if(persoOn()&&effLevel(TRAIN_PREF)==="debutant"){if(T==="tempo")T="fartlek"; if(T==="paires"||T==="courtes")T="cotes"; if(T==="desc"&&w<8)T="cotes";} // débutant trail : côtes et fartlek, pas de tempo ni d’intensité longue
-    var p=(f-0.6)/0.4, nn={cotes:Math.round(4+4*p),tempo:Math.round((15+25*p)/5)*5,courtes:Math.round(6+4*p),paires:Math.round(3+2*p),desc:Math.round(4+2*p),fartlek:Math.round(4+2*p)}[T];
+    var p=(f-0.6)/0.4, nn={cotes:Math.round(4+4*p),tempo:Math.round((15+25*p)/5)*5,courtes:Math.round(6+4*p),paires:Math.round(3+3*p),desc:Math.round(4+2*p),fartlek:Math.round(4+2*p)}[T];
     tu=tuesdayOf(T,Math.max(2,nn),ph);}
   var sk_=Math.max(6,Math.round(peakSat*f)), uk=ph==="Affûtage"?Math.max(10,Math.round(peakSun*f)):Math.max(15,Math.round(peakSun*f));
   var b2b=canBackToBack()&&ph==="Spécifique"&&!rec&&w%3===0&&w<n-taper;
@@ -366,6 +366,7 @@ function trimEasy(S,need){ // on retire l’excès sur les footings (jamais sous
   return out;
 }
 function L0lim(m){var L0=m.L; return (L0<=12?1.15*L0+3:L0<=25?1.1*L0+3:L0<=45?Math.max(32,L0*0.85):Math.max(35,L0*0.7))-0.5;}
+function isTrailProfile(){var p=TRAIN_PREF&&TRAIN_PREF.athlete_profile||{}; return p.discipline==="trail";} // trail : on réduit les footings avant les séances de côtes
 function liftLong(S,llow,lcap,room){ // la sortie longue ne repart pas sous 85 % de ta dernière sortie longue réelle
   if(!(llow>0))return S; var li=-1; S.forEach(function(s,i){if(s.tag==="l"&&!s.race&&!s.added&&!isClubSession(s)&&s.type!=="Course B"&&(li<0||(+s.km||0)>(+S[li].km||0)))li=i;});
   if(li<0)return S; var c=Object.assign({},S[li]), old=+c.km||0, nk=Math.floor(Math.min(llow,lcap>0?lcap:llow,room>=0?old+room:1e9)*2)/2; if(!(nk>old+0.9))return S;
@@ -386,7 +387,7 @@ function fillEasy(S,floor,lcap,lvl,cap){ // volume plancher : on ne descend pas 
 function capWeekKm(S,limit){ // hausse de charge : la semaine ne dépasse pas la limite ; on coupe la qualité d’abord, la sortie longue en dernier
   var tot=0; S.forEach(function(s){tot+=+s.km||0;}); var need=tot-limit; if(need<=0.3)return S;
   var cut={}; S.forEach(function(s,i){if(!s.race&&!s.added&&s.type!=="Course B"&&!isClubSession(s)&&(+s.km||0)>0)cut[i]=0;});
-  [["q",0.55],["e",0.5],["l",0.85]].forEach(function(g){S.forEach(function(s,i){
+  (isTrailProfile()?[["e",0.5],["q",0.55],["l",0.85]]:[["q",0.55],["e",0.5],["l",0.85]]).forEach(function(g){S.forEach(function(s,i){
     if(need<=0||cut[i]==null)return; var t=s.tag==="q"?"q":s.tag==="l"?"l":"e"; if(t!==g[0])return;
     var can=(+s.km)*(1-g[1])-cut[i]; if(can<=0)return; var d=Math.min(can,need); cut[i]+=d; need-=d;});});
   return S.map(function(s,i){if(!cut[i])return s; var c=Object.assign({},s), old=+s.km, nk=Math.floor((old-cut[i])*10)/10; if(nk>=old-0.05)return s;
@@ -467,7 +468,7 @@ function athleteLoadRules(sessions,pref,weekNo,weekRec,ctx){
     var need=otherKm-room, cut={}, FL={q:0.55,e:0.5,l:0.85};
     var items=sessions.filter(function(s){return !s.race&&s.type!=="Course B"&&!isClubSession(s)&&+s.km>0;});
     items.forEach(function(s){cut[s.k]=+s.km;});
-    ["q","e","l"].forEach(function(tg){items.forEach(function(s){
+    (isTrailProfile()?["e","q","l"]:["q","e","l"]).forEach(function(tg){items.forEach(function(s){
       if((s.tag==="q"?"q":s.tag==="l"?"l":"e")!==tg||need<=0)return;
       var can=cut[s.k]-(+s.km)*FL[tg]; if(can<=0)return; var dd=Math.min(can,need); cut[s.k]-=dd; need-=dd;});});
     if(need>0.05){var tot=0; items.forEach(function(s){tot+=cut[s.k];}); var ff=tot>0?Math.max(0,(tot-need)/tot):0; items.forEach(function(s){cut[s.k]*=ff;});}
@@ -738,11 +739,13 @@ function planOf(r){
         function lgIdx(){var li=-1; wk.s.forEach(function(x,i){if(x.tag==="l"&&!x.race&&!isClubSession(x)&&x.type!=="Course B"&&(li<0||(+x.dp||0)>(+wk.s[li].dp||0)))li=i;}); return li;}
         if(!wk.rec&&wk.ph!=="Affûtage"&&prevDp>0&&dsum<prevDp*0.9-30){ // le dénivelé ne redescend pas sous 90 % de la semaine précédente : on le rend à la sortie longue
           var lgf=lgIdx(), add=Math.round(prevDp*0.9)-dsum; if(lgf>=0){var xf=wk.s[lgf], roomF=Math.max(0,Math.round((+xf.km||0)*m.dp/m.L*0.9/10)*10-(+xf.dp||0)), gF=Math.min(add,roomF); if(gF>=20){wk.s[lgf]=setDp(xf,Math.round(((+xf.dp||0)+gF)/10)*10); dsum+=wk.s[lgf].dp-(+xf.dp||0);}}}
-        if(!wk.rec&&prevDp>0&&dsum>prevDp*1.1+50){var ex=dsum-Math.round(prevDp*1.1); // excès : on retire d’abord à la séance de qualité (jusqu’à 40 %), puis à la sortie longue
-          var qi=-1; wk.s.forEach(function(x,i){if(x.tag==="q"&&!x.race&&!isClubSession(x)&&x.type!=="Course B"&&(+x.dp||0)>0&&(qi<0||(+x.dp||0)>(+wk.s[qi].dp||0)))qi=i;});
-          if(qi>=0){var oq=Math.round(+wk.s[qi].dp||0), cq=Math.min(ex,Math.round(oq*0.4)); if(cq>=10){wk.s[qi]=setDp(wk.s[qi],oq-cq); dsum-=cq; ex-=cq;}}
+        if(!wk.rec&&prevDp>0&&dsum>prevDp*1.1+50){var ex=dsum-Math.round(prevDp*1.1); // excès : on retire d’abord au D+ des footings, puis à la sortie longue (jusqu’à 30 %), puis à la séance de côtes (jusqu’à 30 %)
+          wk.s.forEach(function(x,i){if(ex<=0||x.tag!=="e"||x.race||x.added||isClubSession(x)||x.type==="Course B"||!((+x.dp||0)>10))return; var o0=Math.round(+x.dp), c0=Math.min(ex,Math.round(o0*0.7)); if(c0>=10){wk.s[i]=setDp(x,o0-c0); dsum-=c0; ex-=c0;}});
           var lgi=lgIdx();
-          if(ex>0&&lgi>=0){var od=Math.round(+wk.s[lgi].dp||0); wk.s[lgi]=setDp(wk.s[lgi],Math.max(0,od-Math.min(ex,od))); dsum-=od-wk.s[lgi].dp;}}
+          if(ex>0&&lgi>=0){var od=Math.round(+wk.s[lgi].dp||0), cl=Math.min(ex,Math.round(od*0.3)); if(cl>=10){wk.s[lgi]=setDp(wk.s[lgi],od-cl); dsum-=cl; ex-=cl;}}
+          var qi=-1; wk.s.forEach(function(x,i){if(x.tag==="q"&&!x.race&&!isClubSession(x)&&x.type!=="Course B"&&(+x.dp||0)>0&&(qi<0||(+x.dp||0)>(+wk.s[qi].dp||0)))qi=i;});
+          if(ex>0&&qi>=0){var oq=Math.round(+wk.s[qi].dp||0), cq=Math.min(ex,Math.round(oq*0.3)); if(cq>=10){wk.s[qi]=setDp(wk.s[qi],oq-cq); dsum-=cq; ex-=cq;}}
+          if(ex>0&&lgi>=0){var od2=Math.round(+wk.s[lgi].dp||0); wk.s[lgi]=setDp(wk.s[lgi],Math.max(0,od2-Math.min(ex,od2))); dsum-=od2-wk.s[lgi].dp;}}
         if(!wk.rec)prevDp=Math.max(dsum,0.0001);}
       if(!rcs){var wsum=0; wk.s.forEach(function(x){wsum+=+x.km||0;}); // hausse de charge : +10 % au plus sur la dernière semaine de charge
         if(!wk.rec&&prevBuild>0&&wsum>prevBuild*1.1+1){wk.s=capWeekKm(wk.s,prevBuild*1.1+1); wsum=0; wk.s.forEach(function(x){wsum+=+x.km||0;}); wk.note=(wk.note?wk.note+" ":"")+"Volume limité : la charge monte de 10 % par semaine au plus.";}

@@ -291,3 +291,4 @@ Ajouts du 28 nov. (suite) :
 - **Dénivelé trail.** Le D+ de la semaine ne redescend pas sous 90 % de la précédente (hors allégée et affûtage) ; il est rendu à la sortie longue. En cas d'excès, on retire d'abord à la séance de qualité (jusqu'à 40 %), puis à la sortie longue.
 - **Enchaînements sur 2 jours** (confirmés trail, 5 sorties ou plus) : une semaine de charge sur 3 en phase spécifique, au lieu d'une sur 4.
 - **Trail moyen, phase spécifique :** cycle de séances clés côtes enchaînées, descentes, tempo, côtes enchaînées, descentes.
+- **Côtes enchaînées (trail).** Jusqu’à 6 paires en fin de bloc (au lieu de 5), soit 880 m de D+ au maximum. Quand le D+ de la semaine dépasse +10 %, on retire d’abord au D+ des footings (jusqu’à 70 %), puis à la sortie longue (jusqu’à 30 %), puis aux côtes (jusqu’à 30 %). Pour un profil trail, les footings sont aussi raccourcis avant les séances de côtes quand le volume dépasse le plafond.
