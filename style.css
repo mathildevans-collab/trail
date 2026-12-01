@@ -2007,3 +2007,29 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
   .rf-tx small,.rf-mob .rf-tx small{font-size:12px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip}
   .rf-card .rf-tx{padding-right:2px}
 }
+/* v209 Forme > Garmin : en-tête compact, 4 chiffres clés, 3 onglets, « À retenir » à côté */
+.gm-compact{display:block}
+.gx{display:grid;gap:8px;min-width:0}
+.gx-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;margin:0 0 8px}
+.gx-top b{font:700 15px var(--display)}.gx-top small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.gx-old{margin:-2px 2px 8px}
+.gx-menu{position:relative;flex:none}.gx-menu summary{list-style:none;cursor:pointer;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:18px;line-height:1;color:var(--muted)}
+.gx-menu summary::-webkit-details-marker{display:none}
+.gx-pop{position:absolute;right:0;top:40px;z-index:5;display:grid;gap:6px;min-width:210px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #0002}
+.gx-pop .btn{margin:0;width:100%}
+.gx-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.gx-k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 11px;min-width:0}
+.gx-k span{display:block;font-size:11px;color:var(--muted)}
+.gx-k b{display:block;font:700 22px/1.15 var(--display);margin-top:1px}.gx-k b small{font-size:12px;font-weight:600;color:var(--muted)}
+.gx-k em{font-style:normal;font-size:11px;font-weight:700;color:var(--ok)}.gx-k em.w{color:var(--warn)}
+.gx-seg{display:flex;gap:4px;background:var(--brand-soft);border-radius:999px;padding:3px}
+.gx-seg button{flex:1;border:0;background:none;padding:7px 8px;border-radius:999px;font:600 13px var(--display);color:var(--muted);cursor:pointer}
+.gx-seg button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.gx-note{margin:8px 4px 16px;font-size:12px}
+.gx-side h2{font-size:15px;margin:0 0 6px}.gx-side .g-ins li{margin-bottom:8px}.gx-side .g-ins b{font-size:13px}.gx-side .g-ins span{font-size:12.5px}
+@media(max-width:700px){.gx-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.gx-d{margin-top:8px}}
+@media(min-width:900px){.gx-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}.gx-d{position:sticky;top:76px}}
+.gm-compact{grid-column:1/-1;width:100%;min-width:0}
+.gx-menu summary::after,.gx-menu summary::before{content:none!important}
+.gx-menu summary{padding:0;min-height:0;box-sizing:border-box}
+.gx-side .g-ins span,.gx-side .g-ins li{white-space:normal;overflow:visible;text-overflow:clip;display:block;-webkit-line-clamp:unset;max-height:none}

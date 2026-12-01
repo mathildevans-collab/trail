@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=208;
+var APPV=209;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -2311,6 +2311,7 @@ $("view").addEventListener("click",function(e){
       MV[ds.k]=tdx; Ex[mk]=MV; PC={}; save(); render(true); toast("Séance déplacée à aujourd’hui.",U9); return;}
     return;}
   if(ds.fsub){FSUB=ds.fsub; render(true); return;}
+  if(ds.gtab){if(window.GARMIN)GARMIN.setTab(ds.gtab); render(true); return;}
   if(ds.pj){PJ=ds.pj; render(true); return;}
   if(ds.pjv){PJV=ds.pjv; render(true); return;}
   if(ds.day!=null){sel=+ds.day; render(true); return;}
