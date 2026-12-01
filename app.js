@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=203;
+var APPV=204;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -1187,7 +1187,7 @@ function vHome(){
 }
 function vToday(){ // sur mobile, « Aujourd’hui » est l’accueil : on y ajoute préparation, bilan et ajustement
   var html=vToday0(), r=activeRace(); if(!NARROW||!r||browsing)return html;
-  try{var pl=planOf(r), extra=(adjustCard(r,pl)+lastReview(r,pl)).replace(/home-card /g,"home-card m-card ");
+  try{var pl=planOf(r), extra=adjustCard(r,pl).replace(/home-card /g,"home-card m-card ");
     var i=html.indexOf('<div class="top-actions">'), j=i<0?-1:html.indexOf('</div></div>',i); if(j<0||!extra)return html; j+=12;
     return html.slice(0,j)+'<div class="m-extra">'+extra+'</div>'+html.slice(j);}catch(e){return html;}
 }
