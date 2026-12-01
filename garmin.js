@@ -241,7 +241,7 @@ function monthlyMed(pts){var m={}; pts.forEach(function(p){var d=new Date(p[0]*8
 function key(c,t,first){return '<i class="wm-key" style="background:'+c+(first?';margin-left:0':';margin-left:10px')+'"></i>'+t+' ';}
 function tiles(T){return '<div class="fm-tiles num">'+T.map(function(x){return '<div><span>'+x[1]+'</span><b>'+x[0]+'</b></div>';}).join("")+'</div>';}
 function zbar(z){if(!z)return ""; var c=["var(--down)","var(--down)","var(--brand)","var(--sun)","var(--acc)","var(--off)"], lab=["Z1","Z1","Z2","Z3","Z4","Z5"], parts=[[z.z[0]+z.z[1],0],[z.z[2],2],[z.z[3],3],[z.z[4],4],[z.z[5],5]];
-  return '<div class="gz-bar">'+parts.map(function(p){var w=p[0]/z.t*100; return w>0?'<i style="width:'+w.toFixed(1)+'%;background:'+c[p[1]]+'" title="'+lab[p[1]]+'">'+(w>=9?lab[p[1]]+' '+Math.round(w)+'%':'')+'</i>':'';}).join("")+'</div>';}
+  return '<div class="gz-bar">'+parts.map(function(p){var w=p[0]/z.t*100; return w>0?'<i style="width:'+w.toFixed(1)+'%;background:'+c[p[1]]+'" title="'+lab[p[1]]+'">'+(w>=9?lab[p[1]]+' · '+Math.round(w)+' %':'')+'</i>':'';}).join("")+'</div>';}
 
 // ---------- rendu ----------
 function empty(busy){
@@ -255,16 +255,19 @@ function setTab(t){GTAB=t;}
 function html(ctx){
   ctx=ctx||{}; if(ctx.busy||!G)return empty(ctx.busy);
   var A=analyse(G,ctx.race), h='', i, cP="", cC="", cR="";
-  // en-tête compact : l’import et l’effacement sont derrière « ⋯ »
-  h+='<div class="card gx-top"><div><b>Export Garmin</b><small class="num">Du '+dateL(A.first)+' au '+dateL(A.ref)+' · '+A.nRun+' sorties · importé '+dateS(Math.floor((G.imp-new Date().getTimezoneOffset()*6e4)/864e5))+'</small></div>'+
+  // en-tête léger + un seul bloc de chiffres clés avec mini-courbes
+  function spark(pts,col,lo0){pts=(pts||[]).slice(-45); if(pts.length<3)return '<svg class="gx-sp" viewBox="0 0 100 28" aria-hidden="true"></svg>'; var mn=Infinity,mx=-Infinity; pts.forEach(function(p){mn=Math.min(mn,p[1]);mx=Math.max(mx,p[1]);}); if(lo0!=null)mn=Math.min(mn,lo0); var sp=(mx-mn)||1, x0=pts[0][0], xs=(pts[pts.length-1][0]-x0)||1;
+    var d=pts.map(function(p,i){return (i?"L":"M")+(100*(p[0]-x0)/xs).toFixed(1)+" "+(25-22*(p[1]-mn)/sp).toFixed(1);}).join(""); var l=pts[pts.length-1];
+    return '<svg class="gx-sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';}
+  h+='<div class="gx-top"><span class="num">Export du '+dateL(A.first)+' au '+dateL(A.ref)+' · '+A.nRun+' sorties</span>'+
     '<details class="gx-menu"><summary aria-label="Importer ou effacer l’export">⋯</summary><div class="gx-pop"><button class="btn sm" data-act="gimport">Importer un nouvel export</button><button class="btn sm danger" data-act="gclear">Effacer</button></div></details></div>'+
     (A.ref<Math.floor(Date.now()/864e5)-21?'<p class="small gx-old"><span class="chip warn">Ancien</span> Cet export date de plus de 3 semaines : demandes-en un nouveau pour une analyse à jour.</p>':'');
-  // 4 chiffres clés
-  var kl=A.load, kv=A.vo2Now?sgn(A.vo2Now-A.vo2Old):"", kr=(A.rhrNow&&A.rhrBase)?Math.round(A.rhrNow-A.rhrBase):null;
-  h+='<div class="gx-kpi num"><div class="gx-k"><span>VO2max</span><b>'+(A.vo2Now||"–")+'</b>'+(A.vo2Now&&A.vo2Old?'<em>'+kv+' en 8 sem.</em>':'')+'</div>'+
-    '<div class="gx-k"><span>Charge 7 j / 28 j</span><b>'+(kl&&kl.acwr!=null?f1(kl.acwr):"–")+'</b>'+(kl&&kl.as&&ACWR[kl.as]?'<em class="'+(ACWR[kl.as][1]==="ok"?"":"w")+'">'+ACWR[kl.as][0]+'</em>':'')+'</div>'+
-    '<div class="gx-k"><span>FC repos</span><b>'+(A.rhrNow?Math.round(A.rhrNow):"–")+(A.rhrNow?' <small>bpm</small>':'')+'</b>'+(kr!=null?'<em class="'+(kr>=4?"w":"")+'">'+(kr>0?"+":kr<0?"−":"")+Math.abs(kr)+' vs habituelle</em>':'')+'</div>'+
-    '<div class="gx-k"><span>Sommeil</span><b>'+(A.sleep?hmS(A.sleep.avg):"–")+'</b>'+(A.sleep?'<em class="'+(A.sleep.avg>=7*3600||A.sleep.avg>=7?"":"w")+'">moyenne du mois</em>':'')+'</div></div>';
+  var kl=A.load, kv=(A.vo2Now&&A.vo2Old!=null)?sgn(A.vo2Now-A.vo2Old):"", kr=(A.rhrNow&&A.rhrBase)?Math.round(A.rhrNow-A.rhrBase):null;
+  h+='<div class="card gx-hero num">'+
+    '<div class="gx-k"><span>VO2max</span><b>'+(A.vo2Now||"–")+'</b>'+(kv?'<em>'+kv+' en 8 sem.</em>':'<em></em>')+spark(A.vo2,"var(--brand)")+'</div>'+
+    '<div class="gx-k"><span>Charge 7 j / 28 j</span><b>'+(kl&&kl.acwr!=null?f1(kl.acwr):"–")+'</b>'+(kl&&kl.as&&ACWR[kl.as]?'<em class="'+(ACWR[kl.as][1]==="ok"?"":"w")+'">'+ACWR[kl.as][0]+'</em>':'<em></em>')+spark(A.chr,"var(--acc)")+'</div>'+
+    '<div class="gx-k"><span>FC repos</span><b>'+(A.rhrNow?Math.round(A.rhrNow):"–")+(A.rhrNow?'<small> bpm</small>':'')+'</b>'+(kr!=null?'<em class="'+(kr>=4?"w":"")+'">'+(kr>0?"+":kr<0?"−":"")+Math.abs(kr)+' vs habituelle</em>':'<em></em>')+spark(A.rhr,"var(--down)")+'</div>'+
+    '<div class="gx-k"><span>Sommeil</span><b>'+(A.sleep?hmS(A.sleep.avg):"–")+'</b>'+(A.sleep?'<em class="'+(A.sleep.avg>=7*3600?"":"w")+'">moyenne du mois</em>':'<em></em>')+spark(A.sleepSer,"var(--sun)")+'</div></div>';
   var hdr0=h; h="";
   // points clés
   var I=insights(A);
