@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=201;
+var APPV=202;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -365,6 +365,18 @@ function trimEasy(S,need){ // on retire l’excès sur les footings (jamais sous
   out.forEach(function(x,i){if(need<=0||x.tag!=="e"||x.race||x.added||isClubSession(x)||x.type==="Course B"||!(+x.km>4))return; var d=Math.min(need,x.km-4), nk=Math.floor((x.km-d)*10)/10; if(nk>=x.km)return; var c=Object.assign({},x,{km:nk,pace:null}); c.steps=null; c.txt=(c.txt||"")+" Raccourcie à "+kmS(nk)+" km pour garder de la fraîcheur pour ta séance clé."; out[i]=c; need-=d;});
   return out;
 }
+function fillEasy(S,floor,lcap,lvl,cap){ // volume plancher : on ne descend pas sous le volume actuel de la personne (on rallonge les footings, puis la sortie longue)
+  var tot=0, gap=0; S.forEach(function(s){tot+=+s.km||0; if(s.tag==='e'&&!s.race&&!s.added&&!isClubSession(s)&&s.type!=='Course B'&&s.type!=='Activation'&&!/récupération/i.test(s.type)&&s.type!=='Renfo seul'&&(+s.km||0)>=2&&(+s.km)<5)gap+=5-s.km;});
+  if(lvl==='debutant'||lvl==='reprise')gap=0; var need=Math.max(floor-tot,gap); if(cap>0)need=Math.min(need,Math.max(0,cap-tot)); if(!(need>0.9||gap>0.4&&need>0.4))return S;
+  var mx={debutant:8,reprise:8,regulier:11,confirme:13}[lvl]||10, out=S.map(function(s){return Object.assign({},s);}), add={};
+  var el=[]; out.forEach(function(s,i){if(s.tag==="e"&&!s.race&&!s.added&&!isClubSession(s)&&s.type!=="Course B"&&s.type!=="Activation"&&s.type!=="Récupération"&&s.type!=="Renfo seul"&&!/récupération/i.test(s.type)&&(+s.km||0)>=2){el.push(i);add[i]=0;}});
+  var guard=0; while(need>0.09&&el.length&&guard++<400){var j=el[0]; el.forEach(function(i){if((+out[i].km+add[i])<(+out[j].km+add[j]))j=i;}); if(+out[j].km+add[j]>=mx)break; add[j]+=0.5; need-=0.5;}
+  var li=-1; out.forEach(function(s,i){if(s.tag==="l"&&!s.race&&!s.added&&!isClubSession(s)&&s.type!=="Course B"&&(li<0||(+s.km||0)>(+out[li].km||0)))li=i;});
+  if(need>0.4&&li>=0&&lcap>0){var room=Math.max(0,Math.floor(lcap*10)/10-(+out[li].km||0)); var g=Math.min(room,need); if(g>0.2){add[li]=Math.floor(g*2)/2;}}
+  return out.map(function(s,i){var a=add[i]; if(!(a>0))return s; var old=+s.km; s.km=Math.round((old+a)*10)/10; if(s.dp&&old)s.dp=Math.round(s.dp*s.km/old); s.pace=null;
+    if(s.type==="Endurance + renfo"&&Array.isArray(s.steps)&&s.steps[0]){s.steps=s.steps.map(function(x,k){return k===0?[kmS(s.km)+" km",x[1]]:x;}); s.txt=String(s.txt||"").replace(/^[\d.,]+ km/,kmS(s.km)+" km");}else s.steps=null;
+    s.txt=(s.txt||"Séance prévue.")+" Rallongée à "+kmS(s.km)+" km pour garder ton volume actuel."; return s;});
+}
 function capWeekKm(S,limit){ // hausse de charge : la semaine ne dépasse pas la limite ; on coupe la qualité d’abord, la sortie longue en dernier
   var tot=0; S.forEach(function(s){tot+=+s.km||0;}); var need=tot-limit; if(need<=0.3)return S;
   var cut={}; S.forEach(function(s,i){if(!s.race&&!s.added&&s.type!=="Course B"&&!isClubSession(s)&&(+s.km||0)>0)cut[i]=0;});
@@ -480,7 +492,7 @@ function athleteLoadRules(sessions,pref,weekNo,weekRec,ctx){
     var c=Object.assign({},s), old=+c.km; c.km=Math.floor(lg*10)/10; if(c.dp)c.dp=Math.floor(c.dp*c.km/old); c.pace=null; c.steps=null;
     c.txt=(c.txt||"Séance de qualité.")+" Réduite à "+kmS(c.km)+" km : elle ne dépasse pas ta sortie longue."; adjusted=true; return c;});
   if(clubKm+eventKm>cap)warning="Les courses et séances collectives obligatoires dépassent déjà le plafond prudent calculé à partir de ton volume récent. Les autres séances de course sont supprimées ou remplacées par de la mobilité.";
-  return {sessions:sessions,cap:Math.round(cap*10)/10,adjusted:adjusted,warning:warning};
+  return {sessions:sessions,cap:Math.round(cap*10)/10,base:base,adjusted:adjusted,warning:warning};
 }
 function coachingRules(sessions,pref,weekNo,weekRec,phase){
   var p=pref&&pref.athlete_profile||{}, exp=effLevel(pref), discipline=p.discipline||"mixte";
@@ -711,6 +723,7 @@ function planOf(r){
         var soft=0; if(!wk.rec&&(fam.id==="marathon"||fam.id==="semi")&&wk.ph!=="Affûtage")wk.s.forEach(function(x){if(x.tag==="e"&&!x.race&&!isClubSession(x)&&!x.added&&x.type!=="Course B")soft+=Math.max(0,(+x.km||0)-4)*0.6;}); // semi et marathon : la séance clé passe avant les footings
         wk.s=routeify(wk.s,wk,n,m,Math.max(3,Math.min(lgK||99,load.cap?load.cap-nonQ+soft:99)));
         if(soft>0&&load.cap){var tt=0; wk.s.forEach(function(x){tt+=+x.km||0;}); wk.s=trimEasy(wk.s,tt-load.cap-1);}}
+      if(load.base&&load.cap&&!wk.hasB&&wk.ph!=="Affûtage"&&!wk.s.some(function(x){return x.race;})){var fl=wk.rec?Math.min(load.base*0.8,load.cap*0.95):Math.min(load.base*0.95,load.cap*0.97); var L0=m.L, lim0=L0<=12?1.15*L0+3:L0<=25?1.1*L0+3:L0<=45?Math.max(32,L0*0.85):Math.max(35,L0*0.7); wk.s=fillEasy(wk.s,fl,Math.min(lcap,lim0-0.5),lvl,load.cap);}
       var rcs=wk.s.filter(function(x){return x.race;})[0]; // semaine de course : footing d’activation la veille
       if(rcs&&rcs.dow>=1&&!wk.s.some(function(x){return x.dow===rcs.dow-1;}))wk.s.push(sess({k:KEYS[rcs.dow-1],dow:rcs.dow-1,tag:"e",type:"Activation",km:3,dp:0,steps:[["15 min","Très facile, avec 3 lignes droites relâchées."]],txt:"Veille de course : 15 min très faciles et 3 lignes droites. Reste frais."}));
       if(fam.trail&&wi>=0&&!rcs){ // trail : D+ de la semaine au plus +10 % ; on retire l’excès sur la sortie longue
@@ -1098,6 +1111,7 @@ function lastReview(r,pl,inner){
   return '<section class="card home-card home-last"><div class="home-card-head"><span class="eyebrow">Dernière séance</span>'+chipH+'</div>'+body+'</section>';
 }
 function adjustCard(r,pl){
+  if(TRAIN_PREF&&TRAIN_PREF.legacy)return '<section class="card home-card home-fix"><div class="home-card-head"><span class="eyebrow">Nouveau</span></div><h2>Adapte ton plan à ton profil</h2><p class="small muted">1 minute : tes jours, ton niveau, ton volume. Ton plan actuel ne change pas tant que tu ne l’as pas fait.</p><div class="home-fix-b"><button class="btn primary sm" data-prefopen="1">Renseigner mon profil</button></div></section>';
   if(!r||!pl)return ""; var ti=planIdx(pl); if(ti<0)return ""; var w=nowWeek(pl), td=((ti%7)+7)%7;
   // 1) séance d’hier non faite, dans la même semaine : déplacer à aujourd’hui ou laisser tomber
   if(td>=1){var wk=P(pl,w), ys=sessAt(wk,td-1), key=ys&&sk(r,w,ys.k);

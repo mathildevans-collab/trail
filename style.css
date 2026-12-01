@@ -1960,3 +1960,5 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
 .rf-go{width:42px;height:42px;padding:0;background:var(--brand-soft);color:var(--brand);border:1px solid var(--line)}
 .rf-go svg{width:22px;height:22px}
 .rf-ic{flex:none}
+/* v202 bandeau « À ajuster » sur mobile : empilé */
+.m-extra .home-fix{display:block}.m-extra .home-fix p{margin:2px 0 0}.m-extra .home-fix-b{margin-top:8px}

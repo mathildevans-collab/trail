@@ -279,3 +279,11 @@ Ajouts du 28 nov. (suite) :
 - Quand une séance de qualité est trop longue, le repli est une séance facile variée (éducatifs, côtes courtes, lignes droites), plus un footing identique.
 - Débutant : progression de +6 % par semaine (plafond 1,75 fois le volume de départ), au lieu de +3,5 %.
 - Ces règles s'appliquent aussi aux plans déjà commencés : le plan est recalculé à chaque ouverture, les séances cochées restent cochées.
+
+## 16. Volume plancher et profils existants (1er déc.)
+
+- **Volume plancher.** Le plan ne descend plus sous le volume actuel de la personne (le plus bas entre le volume déclaré et celui des 4 dernières semaines Strava). Plancher : 95 % du volume actuel en semaine de charge, 80 % en semaine allégée, sans dépasser le plafond de progression.
+- **Comment on comble.** On rallonge d'abord les footings (11 km maximum pour un régulier, 13 pour un confirmé, 8 pour un débutant ou une reprise), puis la sortie longue, dans son plafond. Les sorties de récupération, d'activation et les séances de club ne sont pas rallongées.
+- **Jamais en semaine de course, de course B ou d'affûtage.**
+- **Séances trop courtes.** Un footing de moins de 5 km est porté à 5 km pour un régulier ou un confirmé, tant que le plafond de la semaine le permet.
+- **Profils `legacy`** (comptes créés avant le questionnaire). Leur plan ne change pas. Un bandeau en haut de l'Accueil leur propose de renseigner leur profil (1 minute). Une fois enregistré, les nouvelles règles s'appliquent.
