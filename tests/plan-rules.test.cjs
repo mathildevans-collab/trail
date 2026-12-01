@@ -34,7 +34,7 @@ const context = {
   RENFO: {},
   woMin: () => 12
 };
-const names = ["stravaStats", "effLevel", "pauseRamp", "famOf", "longCapKm", "isClubSession", "capWeekKm", "trimEasy", "easyRoute", "canBackToBack", "applyTrailElevation", "athleteLoadRules", "coachingRules"];
+const names = ["stravaStats", "effLevel", "pauseRamp", "famOf", "longCapKm", "isClubSession", "isTrailProfile", "capWeekKm", "trimEasy", "easyRoute", "canBackToBack", "applyTrailElevation", "athleteLoadRules", "coachingRules"];
 vm.createContext(context);
 vm.runInContext("var LVL=[\"debutant\",\"reprise\",\"regulier\",\"confirme\"], SS_CACHE=null, FAMLONG={\"10k\":[60,75,90],semi:[90,105,120],marathon:[150,165,180],tcourt:[75,105,120],tmoyen:[120,165,210],tlong:[180,225,270]};", context);
 vm.runInContext(names.map(extractFunction).join("\n"), context);

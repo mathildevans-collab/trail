@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=206;
+var APPV=207;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -366,7 +366,7 @@ function trimEasy(S,need){ // on retire l’excès sur les footings (jamais sous
   return out;
 }
 function L0lim(m){var L0=m.L; return (L0<=12?1.15*L0+3:L0<=25?1.1*L0+3:L0<=45?Math.max(32,L0*0.85):Math.max(35,L0*0.7))-0.5;}
-function isTrailProfile(){var p=TRAIN_PREF&&TRAIN_PREF.athlete_profile||{}; return p.discipline==="trail";} // trail : on réduit les footings avant les séances de côtes
+function isTrailProfile(){var tp=typeof TRAIN_PREF!=="undefined"?TRAIN_PREF:null, p=tp&&tp.athlete_profile||{}; return p.discipline==="trail";} // trail : on réduit les footings avant les séances de côtes
 function liftLong(S,llow,lcap,room){ // la sortie longue ne repart pas sous 85 % de ta dernière sortie longue réelle
   if(!(llow>0))return S; var li=-1; S.forEach(function(s,i){if(s.tag==="l"&&!s.race&&!s.added&&!isClubSession(s)&&s.type!=="Course B"&&(li<0||(+s.km||0)>(+S[li].km||0)))li=i;});
   if(li<0)return S; var c=Object.assign({},S[li]), old=+c.km||0, nk=Math.floor(Math.min(llow,lcap>0?lcap:llow,room>=0?old+room:1e9)*2)/2; if(!(nk>old+0.9))return S;
