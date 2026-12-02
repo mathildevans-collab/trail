@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=212;
+var APPV=213;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -223,6 +223,7 @@ function tuesdayOf(T,n,ph){
   if(T==="courtes")return {tag:"q",type:"Côtes courtes",km:8,dp:n*20,steps:[WU,[n+" × 30 s","Côtes vives à 8-12 %, descente en marchant"]].concat(CD),txt:"Échauffement 15 min, puis "+n+" côtes courtes de 30 s (pente de 8 à 12 %), effort vif, descente en marchant, 2 min de récupération."};
   if(T==="paires")return {tag:"q",type:"Côtes enchaînées",km:2*n+4,dp:n*2*CLIMB_D,steps:[WU,[n+" paires","2 montées de 500 m enchaînées, Z3-Z4, 3 min de récup"]].concat(CD),txt:"Échauffement 15 min, puis "+n+" paires de montées de 500 m enchaînées (+"+(2*CLIMB_D)+" m par paire), 3 min de récupération entre les paires. Marche active si la FC dépasse 175 bpm."};
   if(T==="desc")return {tag:"q",type:"Descentes",km:n+4,dp:n*CLIMB_D,steps:[WU,[n+" × 500 m","Descentes contrôlées, foulée courte, remontée en marchant"]].concat(CD),txt:"Échauffement 15 min, puis "+n+" descentes de 500 m contrôlées (foulée courte, souple), remontée en marchant. Ça prépare tes quadriceps aux descentes raides."};
+  if(T==="rappel")return {tag:"e",type:"Footing + rappels d’allure",km:7,dp:80,steps:[["15 min","Footing en zone 2"],[n+" × 2 min","Allure course, relâché, 2 min de trot entre"],["10 min","Retour au calme en zone 1"]],txt:"Affûtage : on garde l’intensité, pas le volume. 15 min faciles, puis "+n+" × 2 min à allure course, retour au calme 10 min. Tu dois finir avec de l’énergie."};
   if(T==="fartlek")return {tag:"q",type:"Fartlek nature",km:9,dp:100,steps:[["15 min","Footing en zone 2"],[n+" × 2 min","Zone 4, avec 2 min en zone 2 entre"]].concat(CD),txt:"Footing 15 min, puis "+n+" × 2 min en zone 4 avec 2 min en zone 2 sur sentier, retour au calme 10 min."};
   return {tag:"e",type:"Progressif",km:Math.round(n/6.2),dp:100,steps:[[n+" min","De la zone 1-2 à la zone 3 basse, facile et fluide"]],txt:n+" min en progressif : démarre en zone 1-2 et finis en zone 3 basse. Facile et fluide."};
 }
@@ -237,7 +238,8 @@ function longSteps(km){return km>=14?[[km+" km","Zone 2, marche active dans les 
 function raceWeek(r,m){
   var rd=dowOf(dms(r.date)), S=[];
   if(rd>=2)S.push(sess({dow:0,tag:"e",type:"Footing d'activation",km:4,dp:0,steps:[["4 km","Endurance très facile, respiration confortable."]],txt:"Dernier footing facile de la semaine, sans intensité ni recherche d'allure."}));
-  if(rd>=4)S.push(sess({dow:2,tag:"e",type:"Footing léger",km:3,dp:0,steps:[["3 km","Endurance très facile. Arrête-toi avec de bonnes sensations."]],txt:"Petit footing de fraîcheur, sans fatigue résiduelle."}));
+  if(rd>=5)S.push(sess({dow:2,tag:"e",type:"Footing + rappels d’allure",km:6,dp:60,steps:[["15 min","Footing en zone 2"],["4 × 1 min","Allure course, relâché, 2 min de trot entre"],["5 min","Retour au calme"]],txt:"Dernier rappel d’allure, à 3 jours ou plus de la course : 4 × 1 min à l’allure du jour J, sans forcer. Tu dois finir avec de l’énergie."}));
+  else if(rd>=4)S.push(sess({dow:2,tag:"e",type:"Footing léger",km:3,dp:0,steps:[["3 km","Endurance très facile. Arrête-toi avec de bonnes sensations."]],txt:"Petit footing de fraîcheur, sans fatigue résiduelle."}));
   if(rd>=1&&!S.some(function(x){return x.dow===rd-1;}))S.push(sess({dow:rd-1,tag:"e",type:"Activation",km:2,dp:0,steps:[["2 km maximum","Très facile, quelques accélérations souples uniquement si tu en as l'habitude."]],txt:"Activation courte la veille : reste frais, ne cherche aucun entraînement."}));
   S.push(sess({k:"race",dow:rd,tag:"l",type:"Jour J",km:m.L,dp:m.dp,race:true,txt:r.name+" : "+kmS(m.L)+" km, +"+nb(m.dp)+" m, objectif "+hm(m.goal)+". Départ à "+r.time+"."}));
   if(rd<6)S.push(sess({dow:rd+1,tag:"e",type:"Récupération",km:0,dp:0,txt:"Marche douce de 20 à 30 min selon les sensations. Pas de course obligatoire."}));
@@ -271,7 +273,7 @@ function genWeek(w,n,taper,r,m){
   if(w===1)note=NOTES[1]; else if(rec)note=NOTES[4]; else if(ps&&ph==="Construction")note="On construit : plus de dénivelé, un tempo ou des côtes chaque mardi."; else if(ps&&ph==="Spécifique")note="Phase spécifique : on se rapproche du terrain de la course ("+kmS(L)+" km, +"+nb(m.dp)+" m). Teste ton ravitaillement en sortie longue."; else if(ps&&ph==="Affûtage")note="L’affûtage commence : moins de volume, même intensité. Les jambes doivent se sentir légères.";
   var tu;
   if(rec)tu=tuesdayOf("prog",40,ph);
-  else if(ph==="Affûtage")tu=tuesdayOf("tempo",20,ph);
+  else if(ph==="Affûtage")tu=tuesdayOf("rappel",taper===2?(w-M===1?5:3):4,ph);
   else{var st=1; for(var x=1;x<w;x++)if(phaseName(x,n,taper)!==ph)st=x+1; var fam=persoOn()?famOf(L,m.dp,TRAIN_PREF).id:"", CY=(CYCF[fam]||CYC)[ph]||CYC[ph], T=CY[(w-st)%CY.length]; if(persoOn()&&T==="desc"&&w<4)T="cotes";
     if(flat){if(T==="cotes")T="fartlek"; if(T==="paires")T="courtes"; if(T==="desc")T="tempo";}
     else if(persoOn()&&effLevel(TRAIN_PREF)==="debutant"){if(T==="tempo")T="fartlek"; if(T==="paires"||T==="courtes")T="cotes"; if(T==="desc"&&w<8)T="cotes";} // débutant trail : côtes et fartlek, pas de tempo ni d’intensité longue
@@ -279,7 +281,7 @@ function genWeek(w,n,taper,r,m){
     tu=tuesdayOf(T,Math.max(2,nn),ph);}
   var sk_=Math.max(6,Math.round(peakSat*f)), uk=ph==="Affûtage"?Math.max(10,Math.round(peakSun*f)):Math.max(15,Math.round(peakSun*f));
   var b2b=canBackToBack()&&ph==="Spécifique"&&!rec&&w%3===0&&w<n-taper;
-  var sd=Math.round(sk_*g*0.85/10)*10, ud=ph==="Affûtage"?Math.round(uk*g*0.6/10)*10:Math.max(500,Math.round(uk*g*0.75/10)*10);
+  var sd=Math.round(sk_*g*0.85/10)*10, ud=ph==="Affûtage"?Math.round(uk*g*0.75/10)*10:Math.max(500,Math.round(uk*g*0.75/10)*10);
   var wed=rec?7:Math.round(6+3*f), code=renfoOf(ph,w);
   var S=[sess(Object.assign({dow:1},tu)),wedOf(wed,code,w),thuOf(rec||ph==="Affûtage",w,persoOn()&&isRoutePlan(m,TRAIN_PREF)),
     sess({dow:5,tag:"l",type:"Sortie longue",km:sk_,dp:sd,steps:longSteps(sk_),txt:sk_+" km de trail, +"+sd+" m. "+(rec?"Sortie facile pour récupérer.":SATG[ph])}),
@@ -737,8 +739,8 @@ function planOf(r){
       if(fam.trail&&wi>=0&&!rcs){var dpR=lvl==="confirme"?1.15:1.1; // trail : D+ de la semaine au plus +10 % (+15 % pour un niveau confirmé) ; on retire l’excès sur la sortie longue
         var dsum=0; wk.s.forEach(function(x){dsum+=+x.dp||0;});
         function lgIdx(){var li=-1; wk.s.forEach(function(x,i){if(x.tag==="l"&&!x.race&&!isClubSession(x)&&x.type!=="Course B"&&(li<0||(+x.dp||0)>(+wk.s[li].dp||0)))li=i;}); return li;}
-        if(!wk.rec&&wk.ph!=="Affûtage"&&prevDp>0&&dsum<prevDp*0.9-30){ // le dénivelé ne redescend pas sous 90 % de la semaine précédente : on le rend à la sortie longue
-          var lgf=lgIdx(), add=Math.round(prevDp*0.9)-dsum; if(lgf>=0){var xf=wk.s[lgf], roomF=Math.max(0,Math.round((+xf.km||0)*m.dp/m.L*0.9/10)*10-(+xf.dp||0)), gF=Math.min(add,roomF); if(gF>=20){wk.s[lgf]=setDp(xf,Math.round(((+xf.dp||0)+gF)/10)*10); dsum+=wk.s[lgf].dp-(+xf.dp||0);}}}
+        var flD=wk.ph==="Affûtage"?0.7:0.9; if(!wk.rec&&prevDp>0&&dsum<prevDp*flD-30){ // le dénivelé ne redescend pas sous 90 % de la semaine précédente : on le rend à la sortie longue
+          var lgf=lgIdx(), add=Math.round(prevDp*flD)-dsum; if(lgf>=0){var xf=wk.s[lgf], roomF=Math.max(0,Math.round((+xf.km||0)*m.dp/m.L*0.9/10)*10-(+xf.dp||0)), gF=Math.min(add,roomF); if(gF>=20){wk.s[lgf]=setDp(xf,Math.round(((+xf.dp||0)+gF)/10)*10); dsum+=wk.s[lgf].dp-(+xf.dp||0);}}}
         if(!wk.rec&&prevDp>0&&dsum>prevDp*dpR+50){var ex=dsum-Math.round(prevDp*dpR); // excès : on retire d’abord au D+ des footings, puis à la sortie longue (jusqu’à 30 %), puis à la séance de côtes (jusqu’à 30 %)
           wk.s.forEach(function(x,i){if(ex<=0||x.tag!=="e"||x.race||x.added||isClubSession(x)||x.type==="Course B"||!((+x.dp||0)>10))return; var o0=Math.round(+x.dp), c0=Math.min(ex,Math.round(o0*0.7)); if(c0>=10){wk.s[i]=setDp(x,o0-c0); dsum-=c0; ex-=c0;}});
           var lgi=lgIdx();
@@ -746,6 +748,7 @@ function planOf(r){
           var qi=-1; wk.s.forEach(function(x,i){if(x.tag==="q"&&!x.race&&!isClubSession(x)&&x.type!=="Course B"&&(+x.dp||0)>0&&(qi<0||(+x.dp||0)>(+wk.s[qi].dp||0)))qi=i;});
           if(ex>0&&qi>=0){var oq=Math.round(+wk.s[qi].dp||0), cq=Math.min(ex,Math.round(oq*0.3)); if(cq>=10){wk.s[qi]=setDp(wk.s[qi],oq-cq); dsum-=cq; ex-=cq;}}
           if(ex>0&&lgi>=0){var od2=Math.round(+wk.s[lgi].dp||0); wk.s[lgi]=setDp(wk.s[lgi],Math.max(0,od2-Math.min(ex,od2))); dsum-=od2-wk.s[lgi].dp;}}
+        if(wk.rec&&prevDp>1&&wk.ph!=="Affûtage"){var tgtR=Math.round(prevDp*0.7); if(dsum>tgtR+30){var fR=tgtR/dsum; wk.s=wk.s.map(function(x){if(x.race||isClubSession(x)||x.type==="Course B"||x.added||!((+x.dp||0)>0))return x; return setDp(x,Math.round((+x.dp||0)*fR/10)*10);}); wk.note=(wk.note?wk.note+" ":"")+"Dénivelé réduit d’environ 30 % : une vraie semaine de récupération.";}}
         if(!wk.rec)prevDp=Math.max(dsum,0.0001);}
       if(!rcs){var wsum=0; wk.s.forEach(function(x){wsum+=+x.km||0;}); // hausse de charge : +10 % au plus sur la dernière semaine de charge
         if(!wk.rec&&prevBuild>0&&wsum>prevBuild*1.1+1){wk.s=capWeekKm(wk.s,prevBuild*1.1+1); wsum=0; wk.s.forEach(function(x){wsum+=+x.km||0;}); wk.note=(wk.note?wk.note+" ":"")+"Volume limité : la charge monte de 10 % par semaine au plus.";}
@@ -836,12 +839,17 @@ function adjFor(pl,w){
   if(ok)reasons.push({k:"Volume réalisé",v:pc+" % du prévu ("+kmS(st.ak)+" km sur "+kmS(st.pk)+" km)",r:"Moins de 75 % : semaine allégée. 90 à 115 % : plan normal. Plus de 120 % : micro-récupération."});
   if(ok&&st.fast>0)reasons.push({k:"Sorties faciles",v:st.fast+" trop rapide"+(st.fast>1?"s":""),r:"À partir de 2 sorties trop rapides : Zone 2 stricte."});
   reasons.push(hasCi?{k:"Check-in",v:cip.length?"tu indiques "+cip.join(" et "):"fatigue et sommeil corrects",r:cip.length?"Une grosse fatigue ou un mauvais sommeil renforcent une proposition d’allègement.":"Rien d’inquiétant côté récupération."}:{k:"Check-in",v:"pas encore rempli",r:"Il affine la proposition."});
+  var gs=null; try{gs=(w===nowWeek(pl)&&window.GARMIN&&GARMIN.signal)?GARMIN.signal(Math.round(todayUTC()/DAY)):null;}catch(e){gs=null;}
+  var gHigh=!!gs&&(gs.lvl===2||(gs.lvl===1&&gs.n>=1)||gs.n>=2), gTxt=gs&&gs.txt.length&&gHigh?"ta montre indique "+gs.txt.join(", "):"";
+  if(gs&&(gs.lvl||gs.n))reasons.push({k:"Garmin",v:gs.txt.join(" · "),r:"Charge aiguë/chronique au-dessus de 1,5, ou au-dessus de 1,3 avec un autre signal, ou deux signaux de fatigue (FC de repos +5 bpm, HRV −15 %, sommeil sous 6 h 30) : semaine allégée."});
+  else if(gs&&gs.ratio!=null)reasons.push({k:"Garmin",v:"charge "+(Math.round(gs.ratio*10)/10).toString().replace(".",",")+", pas de signal de fatigue",r:"Rien d’inquiétant côté montre."});
   var wk=pl.weeks[w-1], sat=sessAt(wk,5), tue=sessAt(wk,1), mode=null, lead="", prop="", effx=[];
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
   var volTxt=ok?"tu as fait "+pc+" % du volume prévu":"", ciTxt=cip.length?"ton check-in indique "+cip.join(" et "):"";
+  var missed=ok&&pc<40;
   if(feel2||(ok&&pc>120)){mode="micro"; lead=cap((ok&&pc>120?"volume à "+pc+" %":"")+(ok&&pc>120&&feel2?" et ":"")+(feel2?"fatigue à 5/5 deux semaines de suite":"")+"."); prop="Je te propose une micro-récupération (environ −12 %).";
     effx=["Mardi : footing progressif de 40 min"+(tue?" à la place de « "+tue.type.toLowerCase()+" »":"")+".","Mercredi et samedi : environ −12 %"+(sat?" (samedi "+kmS(sat.km)+" → "+kmS(sat.km*MICRO)+" km)":"")+".","Dimanche (club) : jamais sous le minimum du club (15 km, 2 h, +500 m).","Jeudi : club, inchangé."];}
-  else if((ok&&pc<75)||(ok&&pc<90&&(heavy||bad))||(heavy&&bad)||c.f===5){mode="light"; lead=cap(volTxt+(volTxt&&ciTxt?" et ":"")+ciTxt+"."); prop="Je te propose une semaine allégée (−18 %).";
+  else if((ok&&pc<75)||(ok&&pc<90&&(heavy||bad))||(heavy&&bad)||c.f===5||gHigh){mode="light"; lead=cap([volTxt,ciTxt,gTxt].filter(Boolean).join(" et ")+"."); prop=missed?"Je te propose une reprise en douceur (−18 %).":"Je te propose une semaine allégée (−18 %).";if(missed)lead="Semaine presque entière manquée ("+pc+" % du prévu). Je ne rattrape rien : on reprend doucement, puis le plan reprend son cours.";
     effx=["Mardi, mercredi, samedi : −18 % en distance et en dénivelé"+(sat?" (samedi "+kmS(sat.km)+" → "+kmS(sat.km*LIGHT)+" km)":"")+".","Dimanche (club) : jamais sous le minimum du club.","Jeudi : club, inchangé."];}
   else if(ok&&st.fast>=2){mode="z2"; lead=st.fast+" sorties faciles trop rapides la semaine dernière."; prop="Cette semaine, Zone 2 stricte."; effx=["Sorties faciles et longues : reste sous "+zoneBpm(2)[1]+" bpm, même si ça paraît lent.","Marche dès que la FC dépasse "+zoneBpm(2)[1]+" bpm dans les côtes.","Le volume ne change pas."];}
   else if(ok||hasCi){mode="normal"; lead=cap(volTxt+(volTxt&&hasCi?", ":"")+(hasCi?"ton check-in est bon":"")+"."); prop="On garde le plan normal."; effx=["Aucun changement cette semaine."];}
@@ -1576,6 +1584,7 @@ function vPlan(){
   if(pl.alerts&&pl.alerts.length)h+='<div class="pl2al" role="note"><b>À savoir</b>'+pl.alerts.map(function(x){return '<p>'+esc(x)+'</p>';}).join("")+'</div>';
   h+='<div class="lc2" role="group" aria-label="Choisir une semaine">'+pl.weeks.map(function(q,i){var wq=P(pl,q.n), cur=q.n===cw&&inPlan, past=wq.start+7*DAY<=todayUTC()&&!cur; return '<button class="wb'+(cur?" cur":"")+(q.n===ow?" sel":"")+(past?" past":"")+'" data-wsel="'+q.n+'" data-tip="S'+q.n+' · '+(q.n===pl.n?"course":K[i]+' km')+'" aria-label="Semaine '+q.n+', '+K[i]+' km" aria-pressed="'+(q.n===ow)+'"><i style="height:'+Math.max(8,Math.round(K[i]/M*100))+'%;background:'+cols[q.ph]+'"></i></button>';}).join("")+'</div>';
   h+='<div class="plab">'+PH.map(function(p){return '<span style="flex:'+p[1]+'"'+(p[0]===pl.weeks[ow-1].ph?' class="on"':'')+'><i style="background:'+cols[p[0]]+'"></i>'+p[0]+'</span>';}).join("")+'</div>';
+  (function(){var po=PHOBJ[pl.weeks[ow-1].ph]; if(po)h+='<p class="pl2blk"><b>'+esc(po[0])+'</b> '+esc(po[1])+'</p>';})();
   var wk=P(pl,ow), w=ow, isCur=w===cw&&inPlan, rw=w===pl.n;
   h+='<div class="pwd"><div class="pwh"><button class="wpn" data-wsel="'+(w-1)+'" aria-label="Semaine précédente"'+(w<=1?' disabled':'')+'>‹</button><div class="pwx"><span class="pwt">Semaine '+w+'</span><span class="pwm">'+fmtS(wk.start)+' – '+fmtS(wk.start+6*DAY)+(isCur?' · en cours':'')+(wk.rec?' · allégée':'')+(wk.hasB?' · course B':'')+(wk.adjLabel?' · '+esc(wk.adjLabel):'')+'</span></div><b class="num pwk">'+(rw?'Course':wk.km+' km')+'</b><button class="wpn" data-wsel="'+(w+1)+'" aria-label="Semaine suivante"'+(w>=pl.n?' disabled':'')+'>›</button></div>';
   h+='<div class="pdays">'+[0,1,2,3,4,5,6].map(function(dw){
@@ -2113,6 +2122,7 @@ function garminLine(){ // une phrase sur les 7 derniers jours Garmin importés
   var warn=r.low?"VFC basse : fraîcheur probablement plus basse.":r.short?"Sommeil court : ménage-toi.":"";
   return '<p class="small" style="margin:10px 0 0"><b>Garmin</b> · '+bits.join(" · ")+(warn?' — '+warn:'')+(old>9?' <span class="muted">(export ancien)</span>':'')+'</p>';
 }
+var PHOBJ={Base:["Bloc 1 · Base aérobie","Construire le moteur : beaucoup de zone 2, côtes courtes, renfo de fondations."],Construction:["Bloc 2 · Force et côtes","Monter le dénivelé et la force : côtes, tempo, renfo de puissance."],"Spécifique":["Bloc 3 · Spécifique course","Se rapprocher de la course : allure, relief, ravitaillement, descentes."],Affûtage:["Bloc 4 · Affûtage","Moins de volume, même intensité : rappels d’allure et jambes fraîches."]};
 var PHO={"Base":.14,"Construction":.3,"Spécifique":.5,"Affûtage":.9};
 function semBody(P2,isA){
   var pl=P2.pl, today=P2.today, ws=pl.weeks, W=340,H=190,l0=6,r0=6,pt=24,pb=56, nw=ws.length, bw=(W-l0-r0)/nw, rows=[], mx=1, curI=-1, sa=0, sp=0, np=0, hasG=false;
@@ -2745,7 +2755,7 @@ window.addEventListener("storage",function(e){ if(e.key!==KEY||!e.newValue||e.ne
 if(window.SAFE){SAFE.persist(); setTimeout(function(){snapSoon(JSON.stringify(D));},1500);
   if(LOADNOTE){var bad=""; try{bad=localStorage.getItem(KEY+".bad")||"";}catch(e){} if(bad)SAFE.snap("illisible",bad);
     setTimeout(function(){toast(LOADNOTE==="prev"?"Données abîmées : version précédente récupérée. Voir Réglages › Copies automatiques.":"Données illisibles, copie gardée. Réglages › Copies automatiques pour restaurer.");},800);}}
-if(window.__CADENZO_TEST)window.__CADENZO_TEST={planOf:planOf,nextMonday:nextMonday,todayUTC:todayUTC,setPref:function(p){TRAIN_PREF=p;PC={};},setHist:function(a){HIST=a;SS_CACHE=null;PC={};},D:function(){return D;}}; // point d’accès réservé aux tests automatiques (inactif sans cet indicateur)
+if(window.__CADENZO_TEST)window.__CADENZO_TEST={planOf:planOf,adjFor:adjFor,nowWeek:nowWeek,nextMonday:nextMonday,todayUTC:todayUTC,setPref:function(p){TRAIN_PREF=p;PC={};},setHist:function(a){HIST=a;SS_CACHE=null;PC={};},D:function(){return D;}}; // point d’accès réservé aux tests automatiques (inactif sans cet indicateur)
 (function(){var el=document.createElement("div"); el.id="offl"; el.setAttribute("role","status"); el.hidden=true; el.textContent="Hors connexion : tes données restent sur cet appareil. La synchro Strava reprendra au retour du réseau."; document.body.appendChild(el);
   function up(){el.hidden=navigator.onLine!==false;} window.addEventListener("online",up); window.addEventListener("offline",up); up();})();
 setTimeout(checkUpdate,1500); setInterval(checkUpdate,10*60*1000);

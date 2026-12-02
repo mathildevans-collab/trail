@@ -2093,3 +2093,6 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
   .gm-compact .gx>.card{padding:18px 20px}
   .gm-compact .gx>.card>h2{font-size:16px}
 }
+
+/* v213 bloc d'entraînement */
+.pl2blk{margin:6px 0 10px;font-size:13px;line-height:1.4;color:var(--muted)}.pl2blk b{color:var(--ink);font-weight:700;margin-right:4px}

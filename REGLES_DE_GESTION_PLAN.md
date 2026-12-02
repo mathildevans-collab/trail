@@ -292,3 +292,11 @@ Ajouts du 28 nov. (suite) :
 - **Enchaînements sur 2 jours** (confirmés trail, 5 sorties ou plus) : une semaine de charge sur 3 en phase spécifique, au lieu d'une sur 4.
 - **Trail moyen, phase spécifique :** cycle de séances clés côtes enchaînées, descentes, tempo, côtes enchaînées, descentes.
 - **Côtes enchaînées (trail).** Jusqu’à 6 paires en fin de bloc (au lieu de 5), soit 880 m de D+ au maximum. Quand le D+ de la semaine dépasse +10 %, on retire d’abord au D+ des footings (jusqu’à 70 %), puis à la sortie longue (jusqu’à 30 %), puis aux côtes (jusqu’à 30 %). Pour un profil trail, les footings sont aussi raccourcis avant les séances de côtes quand le volume dépasse le plafond.
+
+## 17. Plan de niveau élite (v213)
+
+- **Signaux Garmin dans la proposition de la semaine.** Si l'export Garmin a moins de 10 jours : charge aiguë/chronique au-dessus de 1,5, ou au-dessus de 1,3 avec un autre signal, ou deux signaux parmi FC de repos +5 bpm, HRV −15 % (moyenne 7 j contre habituelle), sommeil moyen sous 6 h 30 sur 7 nuits. Résultat : proposition de semaine allégée (−18 %). Sans Garmin, rien ne change.
+- **Semaine de récupération (trail).** Le D+ passe à environ 70 % de la dernière semaine de charge.
+- **Affûtage.** Le mardi devient « Footing + rappels d'allure » (5 × 2 min, puis 3 × 2 min à allure course). Le D+ ne baisse pas de plus de 30 % par semaine. Semaine de course : rappel de 4 × 1 min trois jours avant, quand le jour J le permet.
+- **Semaine presque entière manquée (moins de 40 % du prévu).** Reprise à −18 % sans rattrapage.
+- **Blocs.** Base, Force et côtes, Spécifique course, Affûtage : l'objectif du bloc s'affiche dans le plan.

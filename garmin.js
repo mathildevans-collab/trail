@@ -354,5 +354,16 @@ function html(ctx){
   return h;
 }
 function clear(){G=null; try{localStorage.removeItem(KEY);}catch(e){}}
-window.GARMIN={importFiles:importFiles,html:html,setTab:setTab,clear:clear,has:function(){return !!G;},data:function(){return G;},dbg:function(){return {G:G,analyse:analyse,insights:insights};}};
+// signaux de fatigue pour le plan : charge aiguë/chronique, FC de repos, HRV, sommeil (données de moins de 10 jours)
+function signal(todayN){
+  if(!G)return null; var A; try{A=analyse(G,null);}catch(e){return null;} var age=todayN-A.ref; if(!(age>=-1&&age<=10))return null;
+  var o={age:age,ratio:null,lvl:0,flags:[],n:0,txt:[]};
+  if(A.load&&A.load.acu!=null&&A.load.chr>0){o.ratio=A.load.acu/A.load.chr; o.lvl=o.ratio>1.5?2:o.ratio>1.3?1:0; if(o.lvl)o.txt.push("une charge de "+(Math.round(o.ratio*10)/10).toString().replace(".",",")+" (aiguë/chronique)");}
+  if(A.rhrNow!=null&&A.rhrBase!=null&&A.rhrNow-A.rhrBase>=5){o.flags.push("rhr"); o.rhrD=Math.round(A.rhrNow-A.rhrBase); o.txt.push("FC de repos +"+o.rhrD+" bpm");}
+  if(A.hrvNow!=null&&A.hrvBase>0&&A.hrvNow<A.hrvBase*0.85){o.flags.push("hrv"); o.hrvP=Math.round((1-A.hrvNow/A.hrvBase)*100); o.txt.push("HRV −"+o.hrvP+" %");}
+  var s7=(A.sleepSer||[]).filter(function(p){return p[0]>A.ref-7;}).map(function(p){return p[1];});
+  if(s7.length>=4){var m7=s7.reduce(function(a,b){return a+b;},0)/s7.length; o.sleep7=m7; if(m7<6.5){o.flags.push("sleep"); o.txt.push("sommeil moyen de "+Math.floor(m7)+" h "+("0"+Math.round((m7%1)*60)).slice(-2)+" sur 7 nuits");}}
+  o.n=o.flags.length; return o;
+}
+window.GARMIN={importFiles:importFiles,signal:signal,html:html,setTab:setTab,clear:clear,has:function(){return !!G;},data:function(){return G;},dbg:function(){return {G:G,analyse:analyse,insights:insights};}};
 })();
