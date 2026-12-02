@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=211;
+var APPV=212;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -734,12 +734,12 @@ function planOf(r){
       if(load.base&&load.cap&&!wk.hasB&&wk.ph!=="Affûtage"&&!wk.s.some(function(x){return x.race;})){var fl=wk.rec?Math.min(load.base*0.8,load.cap*0.95):Math.min(load.base*0.95,load.cap*0.97); var L0=m.L, lim0=L0<=12?1.15*L0+3:L0<=25?1.1*L0+3:L0<=45?Math.max(32,L0*0.85):Math.max(35,L0*0.7); var capF=prevBuild>0&&!wk.rec?Math.min(load.cap,prevBuild*1.1+1):load.cap; wk.s=fillEasy(wk.s,Math.min(fl,capF),Math.min(lcap,lim0-0.5),lvl,capF);}
       var rcs=wk.s.filter(function(x){return x.race;})[0]; // semaine de course : footing d’activation la veille
       if(rcs&&rcs.dow>=1&&!wk.s.some(function(x){return x.dow===rcs.dow-1;}))wk.s.push(sess({k:KEYS[rcs.dow-1],dow:rcs.dow-1,tag:"e",type:"Activation",km:3,dp:0,steps:[["15 min","Très facile, avec 3 lignes droites relâchées."]],txt:"Veille de course : 15 min très faciles et 3 lignes droites. Reste frais."}));
-      if(fam.trail&&wi>=0&&!rcs){ // trail : D+ de la semaine au plus +10 % ; on retire l’excès sur la sortie longue
+      if(fam.trail&&wi>=0&&!rcs){var dpR=lvl==="confirme"?1.15:1.1; // trail : D+ de la semaine au plus +10 % (+15 % pour un niveau confirmé) ; on retire l’excès sur la sortie longue
         var dsum=0; wk.s.forEach(function(x){dsum+=+x.dp||0;});
         function lgIdx(){var li=-1; wk.s.forEach(function(x,i){if(x.tag==="l"&&!x.race&&!isClubSession(x)&&x.type!=="Course B"&&(li<0||(+x.dp||0)>(+wk.s[li].dp||0)))li=i;}); return li;}
         if(!wk.rec&&wk.ph!=="Affûtage"&&prevDp>0&&dsum<prevDp*0.9-30){ // le dénivelé ne redescend pas sous 90 % de la semaine précédente : on le rend à la sortie longue
           var lgf=lgIdx(), add=Math.round(prevDp*0.9)-dsum; if(lgf>=0){var xf=wk.s[lgf], roomF=Math.max(0,Math.round((+xf.km||0)*m.dp/m.L*0.9/10)*10-(+xf.dp||0)), gF=Math.min(add,roomF); if(gF>=20){wk.s[lgf]=setDp(xf,Math.round(((+xf.dp||0)+gF)/10)*10); dsum+=wk.s[lgf].dp-(+xf.dp||0);}}}
-        if(!wk.rec&&prevDp>0&&dsum>prevDp*1.1+50){var ex=dsum-Math.round(prevDp*1.1); // excès : on retire d’abord au D+ des footings, puis à la sortie longue (jusqu’à 30 %), puis à la séance de côtes (jusqu’à 30 %)
+        if(!wk.rec&&prevDp>0&&dsum>prevDp*dpR+50){var ex=dsum-Math.round(prevDp*dpR); // excès : on retire d’abord au D+ des footings, puis à la sortie longue (jusqu’à 30 %), puis à la séance de côtes (jusqu’à 30 %)
           wk.s.forEach(function(x,i){if(ex<=0||x.tag!=="e"||x.race||x.added||isClubSession(x)||x.type==="Course B"||!((+x.dp||0)>10))return; var o0=Math.round(+x.dp), c0=Math.min(ex,Math.round(o0*0.7)); if(c0>=10){wk.s[i]=setDp(x,o0-c0); dsum-=c0; ex-=c0;}});
           var lgi=lgIdx();
           if(ex>0&&lgi>=0){var od=Math.round(+wk.s[lgi].dp||0), cl=Math.min(ex,Math.round(od*0.3)); if(cl>=10){wk.s[lgi]=setDp(wk.s[lgi],od-cl); dsum-=cl; ex-=cl;}}
