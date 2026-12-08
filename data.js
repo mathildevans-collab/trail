@@ -60,9 +60,14 @@ C2:{name:"Renfo C2 · Contrôle sur fatigue",tours:"2 à 3 tours · 30 s de repo
 D:{name:"Renfo D · Activation légère",tours:"2 tours · effort facile, sans fatigue résiduelle.",ex:[["Squat poids du corps","10"],["Pont fessier","12"],["Mollets sur marche","12"],["Dead bug, bras et jambe opposés","6 par côté"]]}
 };
 // ---------- séances complètes : échauffement, circuit, finisher dos et posture, retour au calme ----------
-var WARM_A=[["Cercles de chevilles","10 dans chaque sens"],["Petit pied, assis","20 s par jambe"],["Chat-vache","8"],["Pont fessier","10"],["Balancier de jambe avant-arrière","8 par jambe"],["Fente avec rotation du buste","4 par côté"]];
-var WARM_B=[["Cercles de chevilles","10 dans chaque sens"],["Petit pied, assis","20 s par jambe"],["Marche sur les talons","30 s"],["Pont fessier","10"],["Balancier de jambe latéral","8 par jambe"],["Squat profond tenu","30 s"]];
-var WARM_C=[["Cercles de chevilles","10 dans chaque sens"],["Petit pied, assis","20 s par jambe"],["Chat-vache","8"],["Pont fessier","10"],["Genou vers le mur","8 par côté"],["Balancier de jambe avant-arrière","8 par jambe"]];
+var WARM={
+ A1:[["Chat-vache","8"],["Bascule du bassin","8"],["Pont fessier","10"],["Balancier de jambe avant-arrière","8 par jambe"],["Squat profond tenu","30 s"],["Fente arrière","4 par jambe"]],
+ A2:[["Petit pied, assis","20 s par jambe"],["Cercles de chevilles","10 dans chaque sens"],["Abduction de hanche debout, tenue 2 s","8 par jambe"],["Équilibre unipodal","20 s par jambe"],["Pont fessier","10"],["Bird dog (gainage dos)","6 par côté"]],
+ B1:[["Montées de genoux","20 s"],["Balancier de jambe avant-arrière","8 par jambe"],["Fléchisseurs de hanche (fente basse)","30 s par côté"],["Mollets sur marche","10"],["Step-up sur une chaise solide","5 par jambe"],["Pont fessier","8"]],
+ B2:[["Cercles de chevilles","10 dans chaque sens"],["Marche sur les talons","30 s"],["Marche sur la pointe des pieds","30 s"],["Balancier de jambe latéral","8 par jambe"],["Squat poids du corps","8"],["Montées de genoux","20 s"]],
+ C1:[["Squat profond tenu","40 s"],["Genou vers le mur","8 par côté"],["Charnière de hanche","8"],["Fente avant","4 par jambe"],["Chat-vache","8"],["Petit pied, assis","20 s par jambe"]],
+ C2:[["Équilibre unipodal","20 s par jambe"],["Abduction de hanche debout, tenue 2 s","8 par jambe"],["Dead bug, bras et jambe opposés","6 par côté"],["Charnière de hanche, une jambe","5 par jambe"],["Pont fessier une jambe","6 par jambe"],["Cercles de chevilles","10 dans chaque sens"]],
+ D:[["Chat-vache","8"],["Rotation du buste en quatre pattes","6 par côté"],["Bascule du bassin","8"],["Bird dog (gainage dos)","6 par côté"],["Sphinx","30 s"],["Ange au mur, bras levés","8"]]};
 var COOL_A=[["Fléchisseurs de hanche (fente basse)","40 s par côté"],["Posture de l’enfant","45 s"],["Genoux sur la poitrine","8"]];
 var COOL_B=[["Mollet contre un mur, jambe tendue","40 s par côté"],["Ischios allongé, jambe en l’air","40 s par jambe"],["Pectoraux dans l’encadrement de porte","30 s par côté"]];
 var COOL_C=[["Quadriceps debout","40 s par jambe"],["Squat profond tenu","40 s"],["Sphinx","40 s"]];
@@ -74,11 +79,11 @@ var FIN={A1:[["Superman, extension dorsale","10"],["Ange au mur, bras levés","1
  C2:[["Ange au mur, bras levés","10"],["Extension de jambe à quatre pattes","10 par jambe"],["Marche sur la pointe des pieds","30 s"]]};
 var DSET={name:"Renfo D · Dos, posture et pieds",tours:"3 tours · 40 s de repos. Aucune fatigue de jambes : idéal la veille d’une séance clé et en affûtage.",
  ex:[["Rowing penché avec sac à dos","12"],["Superman, extension dorsale","10"],["Ange au mur, bras levés","10"],["Extension de jambe à quatre pattes","10 par jambe"],["Bird dog (gainage dos)","8 par côté"],["Planche","40 s"]],
- warm:WARM_A,fin:[["Menton rentré, dos au mur","8"],["Petit pied, assis","20 s par jambe"],["Marche sur la pointe des pieds","30 s"]],
+ warm:WARM.D,fin:[["Menton rentré, dos au mur","8"],["Petit pied, assis","20 s par jambe"],["Marche sur la pointe des pieds","30 s"]],
  cool:[["Pectoraux dans l’encadrement de porte","30 s par côté"],["Sphinx","40 s"],["Posture de l’enfant","45 s"]]};
 [RENFO,RENFO_ROUTE].forEach(function(R){
   R.D=DSET;
-  ["A1","A2","B1","B2","C1","C2"].forEach(function(k){var L=k.charAt(0); R[k].warm=L==="A"?WARM_A:L==="B"?WARM_B:WARM_C; R[k].cool=L==="A"?COOL_A:L==="B"?COOL_B:COOL_C; R[k].fin=FIN[k];});
+  ["A1","A2","B1","B2","C1","C2"].forEach(function(k){var L=k.charAt(0); R[k].warm=WARM[k]; R[k].cool=L==="A"?COOL_A:L==="B"?COOL_B:COOL_C; R[k].fin=FIN[k];});
 });
 // ---------- mobilité : séances plus complètes + 3 formats (avant, après, soir) ----------
 MOBS.hanches.ex.push(["Extension de jambe à quatre pattes","8 par jambe"],["Genoux sur la poitrine","8"]);
