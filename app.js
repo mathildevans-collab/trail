@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=217;
+var APPV=218;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -993,7 +993,7 @@ function renfoNote(code){
     st===1?"Ajoute une charge légère : sac à dos de 3 à 4 kg sur les squats et les fentes.":
     "Poids du corps, priorité à la qualité du geste.";
   return '<div class="rf-note"><p><b>Cette semaine</b> · '+esc(prog)+'</p>'+(low&&/^(B2)$/.test(code)?'<p>Sauts remplacés par des versions sans impact tant que ton niveau n’est pas régulier.</p>':'')+
-   '<p><b>Séance complète</b> · échauffement, circuit, finisher dos et posture, puis retour au calme sont inclus.</p>'+
+   '<p><b>Séance complète</b> · activation, circuit et finisher dos et posture. La mobilité est une séance à part.</p>'+
    '<p><b>Douleur</b> · une gêne de 3/10 ou moins qui ne monte pas est acceptable. Une douleur vive ou qui augmente : arrête l’exercice.</p>'+
    (code==="D"?'':'<p><b>Placement</b> · pas de renfo de jambes dans les 24 h avant une séance clé.</p>')+'</div>';
 }
@@ -1006,7 +1006,7 @@ function woBtns(code,only,mob){ // boutons de lancement : renfo guidé + la mobi
   if(!only)h+='<button class="btn'+(code?' ghost':'')+'" data-wo="mob:'+mc+'">▶ '+esc(MOBS[mc].name)+' · '+woMin("mob",mc)+' min</button>';
   return h+'</div>';
 }
-function secHTML(R0){function sec(t,l){return l&&l.length?'<h4 class="rf-st">'+t+'</h4>'+exHTML(l):'';} return sec('Échauffement',R0.warm)+sec('Circuit',R0.ex)+sec('Finisher dos et posture',R0.fin)+sec('Retour au calme',R0.cool);}
+function secHTML(R0){function sec(t,l){return l&&l.length?'<h4 class="rf-st">'+t+'</h4>'+exHTML(l):'';} return sec('Activation',R0.warm)+sec('Circuit',R0.ex)+sec('Finisher dos et posture',R0.fin);}
 function exHTML(list){ // chaque exercice s’ouvre sur sa fiche : dessin en 2 étapes, départ, exécution, respiration, erreurs
   return list.map(function(e){
     var id=window.EXO&&EXO.find(e[0]), thumb='<span class="exi">'+(id?EXO.one(id,true):"")+'</span>';

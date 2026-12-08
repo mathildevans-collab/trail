@@ -19,7 +19,7 @@ function build(kind,code,R,MOB,MS){
   var S=[], secs=[], title, count=0;
   if(kind==="mob"){var ms=MS&&MS[code||"complet"]; secs.push({list:ms?ms.ex:MOB,tours:1,rest:0,label:"",mob:true}); title=ms?ms.name:"Mobilité";}
   else{var r=R[code]; title=r.name; var mt=/(\d+)\s*tours/.exec(r.tours), mr=/(\d+)\s*s de repos/.exec(r.tours);
-    if(r.warm&&r.warm.length)secs.push({list:r.warm,tours:1,rest:0,label:"Échauffement",mob:true});
+    if(r.warm&&r.warm.length)secs.push({list:r.warm,tours:1,rest:0,label:"Activation",mob:true});
     secs.push({list:r.ex,tours:mt?+mt[1]:1,rest:mr?+mr[1]:45,label:""});
     if(r.fin&&r.fin.length)secs.push({list:r.fin,tours:2,rest:20,label:"Finisher dos et posture"});
     if(r.cool&&r.cool.length)secs.push({list:r.cool,tours:1,rest:0,label:"Retour au calme",mob:true});}
