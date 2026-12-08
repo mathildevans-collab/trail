@@ -259,7 +259,7 @@ Observés sur 5 profils (débutant 10 km, semi, marathon, débutant trail 25 km,
 - Pas de séance de course de moins de 2 km.
 - Familles de course (10 km, semi, marathon, trail court, moyen, long) : séances clés différentes par famille et par phase.
 - Plafond de la sortie longue en minutes selon la famille et le niveau, et +10 % par semaine au plus.
-- Trail : D+ de la semaine au plus +10 % (+15 % si niveau confirmé).
+- Trail : D+ de la semaine au plus +10 % (+15 % si niveau confirmé). Un confirmé monte de 10 % par semaine, via la sortie longue.
 - Veille de course : footing d'activation de 3 km.
 - Alertes « À savoir » en haut du plan : plan trop court, marathon sans base, trail sans 3 sorties, sortie longue trop faible, objectif plus rapide que les records.
 - Strava : volume réel des 4 dernières semaines, sortie la plus longue, jours où tu cours, pause (reprise à 70 / 60 / 50 %), D+ habituel, records contre objectif, niveau réel = le plus bas entre déclaré et observé.

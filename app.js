@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=218;
+var APPV=219;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -739,7 +739,7 @@ function planOf(r){
       if(fam.trail&&wi>=0&&!rcs){var dpR=lvl==="confirme"?1.15:1.1; // trail : D+ de la semaine au plus +10 % (+15 % pour un niveau confirmé) ; on retire l’excès sur la sortie longue
         var dsum=0; wk.s.forEach(function(x){dsum+=+x.dp||0;});
         function lgIdx(){var li=-1; wk.s.forEach(function(x,i){if(x.tag==="l"&&!x.race&&!isClubSession(x)&&x.type!=="Course B"&&(li<0||(+x.dp||0)>(+wk.s[li].dp||0)))li=i;}); return li;}
-        var flD=wk.ph==="Affûtage"?0.7:0.9; if(!wk.rec&&prevDp>0&&dsum<prevDp*flD-30){ // le dénivelé ne redescend pas sous 90 % de la semaine précédente : on le rend à la sortie longue
+        var flD=wk.ph==="Affûtage"?0.7:(lvl==="confirme"?1.1:0.9); if(!wk.rec&&prevDp>0&&dsum<prevDp*flD-30){ // le dénivelé ne redescend pas sous 90 % de la semaine précédente (confirmé : il monte de 10 %) : on le rend à la sortie longue
           var lgf=lgIdx(), add=Math.round(prevDp*flD)-dsum; if(lgf>=0){var xf=wk.s[lgf], roomF=Math.max(0,Math.round((+xf.km||0)*m.dp/m.L*0.9/10)*10-(+xf.dp||0)), gF=Math.min(add,roomF); if(gF>=20){wk.s[lgf]=setDp(xf,Math.round(((+xf.dp||0)+gF)/10)*10); dsum+=wk.s[lgf].dp-(+xf.dp||0);}}}
         if(!wk.rec&&prevDp>0&&dsum>prevDp*dpR+50){var ex=dsum-Math.round(prevDp*dpR); // excès : on retire d’abord au D+ des footings, puis à la sortie longue (jusqu’à 30 %), puis à la séance de côtes (jusqu’à 30 %)
           wk.s.forEach(function(x,i){if(ex<=0||x.tag!=="e"||x.race||x.added||isClubSession(x)||x.type==="Course B"||!((+x.dp||0)>10))return; var o0=Math.round(+x.dp), c0=Math.min(ex,Math.round(o0*0.7)); if(c0>=10){wk.s[i]=setDp(x,o0-c0); dsum-=c0; ex-=c0;}});
@@ -1009,7 +1009,7 @@ function woBtns(code,only,mob){ // boutons de lancement : renfo guidé + la mobi
 function secHTML(R0){function sec(t,l){return l&&l.length?'<h4 class="rf-st">'+t+'</h4>'+exHTML(l):'';} return sec('Activation',R0.warm)+sec('Circuit',R0.ex)+sec('Finisher dos et posture',R0.fin);}
 function exHTML(list){ // chaque exercice s’ouvre sur sa fiche : dessin en 2 étapes, départ, exécution, respiration, erreurs
   return list.map(function(e){
-    var id=window.EXO&&EXO.find(e[0]), thumb='<span class="exi">'+(id?EXO.one(id,true):"")+'</span>';
+    var id=window.EXO&&EXO.find(e[0]), thumb='<span class="exi">'+(id?(EXO.char&&EXO.EX[id]?EXO.char.thumb(id):EXO.one(id,true)):"")+'</span>';
     if(!id)return '<div class="ex"><span class="exn">'+thumb+'<span>'+esc(e[0])+'</span></span><span>'+esc(e[1])+'</span></div>';
     return '<details class="ex2"><summary class="ex"><span class="exn">'+thumb+'<span>'+esc(e[0])+'</span></span><span>'+esc(e[1])+'</span></summary>'+EXO.sheet(id)+'</details>';
   }).join("");

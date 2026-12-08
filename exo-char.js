@@ -113,7 +113,7 @@ function callouts(o,P,id){
       '<rect x="'+rnd(cx)+'" y="'+rnd(cy)+'" width="'+rnd(w)+'" height="6.4" rx="3.2" fill="'+C.chip+'"/><text x="'+rnd(cx+w/2)+'" y="'+rnd(cy+4.5)+'" text-anchor="middle" font-size="3.9" font-weight="700" fill="#fff" style="fill:#fff;font-size:3.9px" font-family="inherit">'+t+'</text></g>';}
   return g;
 }
-function pose(P,cls,id){
+function pose(P,cls,id,nolab){
   var o=E.solve(P), hot=P.hot||[], g='<g class="'+(cls||"s")+'">';
   (P.props||[]).forEach(function(p){ if(E.PROPS&&E.PROPS[p[0]])g+=E.PROPS[p[0]].apply(null,p.slice(1)); });
   g+='<ellipse cx="'+rnd(o.hip[0])+'" cy="'+(G+.4)+'" rx="17" ry="1.7" fill="currentColor" opacity=".07"/>';
@@ -122,7 +122,7 @@ function pose(P,cls,id){
   g+=torsoShape(o,0,.2,C.sh);                                              // ceinture du short
   g+=head(o,P);
   g+=leg(o,"l",false)+arm(o,"a",false);
-  var gl=glow(o,P,hot); g+='<g opacity=".55" style="filter:blur(1.6px)">'+gl.replace(/ class="hl"/g,'')+'</g>'+gl; g+=callouts(o,P,id);
+  var gl=glow(o,P,hot); g+='<g opacity=".55" style="filter:blur(1.6px)">'+gl.replace(/ class="hl"/g,'')+'</g>'+gl; if(!nolab)g+=callouts(o,P,id);
   (P.ar||[]).forEach(function(a){g+=arrow(a);});
   return g+'</g>';
 }
@@ -131,6 +131,7 @@ function ease(x){return x<=0?0:x>=1?1:(1-Math.cos(Math.PI*x))/2;}
 function phaseU(ph,hold){var h=hold||.12,m=(1-2*h)/2; if(ph<h)return 0; if(ph<h+m)return ease((ph-h)/m); if(ph<2*h+m)return 1; return 1-ease((ph-2*h-m)/m);}
 function floorLine(){return '<path d="M8 '+G+'H108" stroke="var(--line,#ccc)" stroke-width="2" stroke-linecap="round"/>';}
 function one(id,still){var e=E.EX[id]; if(!e)return ''; if(still)return '<svg viewBox="8 -2 100 90" class="wfig chf" role="img" aria-label="'+String(e.n).replace(/"/g,"")+'" preserveAspectRatio="xMidYMid meet">'+floorLine()+pose(e.B||e.A,'s',id)+'</svg>'; return '<svg viewBox="8 -2 100 90" class="wfig dyn chf" role="img" aria-label="'+String(e.n).replace(/"/g,"")+'" data-fig="'+id+'" preserveAspectRatio="xMidYMid meet">'+floorLine()+'<g class="dyn"></g></svg>';}
+function thumb(id){var e=E.EX[id]; if(!e)return ''; return '<svg viewBox="14 -2 86 90" class="wfig chf" aria-hidden="true" preserveAspectRatio="xMidYMid meet">'+floorLine()+pose(e.B||e.A,'s',id,true)+'</svg>';}
 function animate(svg,id,period){
   var e=E.EX[id]; if(!svg||!e)return function(){}; var host=svg.querySelector("g.dyn"); if(!host)return function(){};
   if(!e.B){host.innerHTML=pose(e.A,"s",id); return function(){};}
@@ -159,5 +160,5 @@ Object.keys(ZL).forEach(function(id){if(E.EX[id])E.EX[id].zl=ZL[id];});
 function pair(id){var e=E.EX[id]; if(!e)return ''; function bd(n,t){return '<g><circle cx="14" cy="9" r="5.6" fill="var(--brand,#2f5d46)"/><text x="14" y="11.7" text-anchor="middle" font-size="7.4" font-weight="800" style="fill:var(--card,#fff);font-size:7.4px" font-family="inherit">'+n+'</text><text x="22" y="11.4" font-size="6.6" font-weight="700" style="fill:var(--muted,#6b756f);font-size:6.6px" stroke="var(--card,#fff)" stroke-width="2.4" paint-order="stroke" font-family="inherit">'+t+'</text></g>';}
   if(!e.B)return '<svg viewBox="0 -4 200 90" class="wfig pair chf" role="img" aria-label="'+String(e.n).replace(/"/g,'')+'" preserveAspectRatio="xMidYMid meet"><g transform="translate(42 0)">'+floorLine()+pose(e.A,'s',id)+'</g>'+bd(1,e.l1||'Position tenue')+'</svg>';
   return '<svg viewBox="0 -4 200 90" class="wfig pair chf" role="img" aria-label="'+String(e.n).replace(/"/g,'')+' : étape 1 puis étape 2" preserveAspectRatio="xMidYMid meet"><g transform="translate(-8 0)">'+floorLine()+pose(e.A,'s',id)+bd(1,e.l1||'Départ')+'</g><g transform="translate(92 0)">'+floorLine()+pose(e.B,'s',id)+bd(2,e.l2||'Mouvement')+'</g><path d="M100 4V82" stroke="var(--line,#ddd)" stroke-width="1" stroke-dasharray="2 3"/></svg>';}
-E.char={pair:pair,pose:pose,one:one,animate:animate};
+E.char={pair:pair,pose:pose,one:one,thumb:thumb,animate:animate};
 })(typeof window!=="undefined"?window:globalThis);
