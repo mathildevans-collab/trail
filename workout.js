@@ -6,8 +6,9 @@
 // ---------- dessins et fiches : tout vient de exo.js / exo-txt.js ----------
 function figKey(name){return window.EXO?EXO.find(name):null;}
 function img(name,thumb){var id=figKey(name); if(!id||!window.EXO)return ''; return EXO.one(id,false);}
+function chr(){return window.EXO&&EXO.char;}
 function reduced(){try{return window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){return false;}}
-function imgDyn(name){var id=figKey(name); if(!id||!window.EXO)return ''; return reduced()?EXO.one(id,true):EXO.one(id,false,true);}
+function imgDyn(name){var id=figKey(name); if(!id||!window.EXO)return ''; if(chr()&&EXO.EX[id])return chr().one(id,reduced()); return reduced()?EXO.one(id,true):EXO.one(id,false,true);}
 function tempo(s){var m=/descente en (\d)\s*s/.exec((s&&(s.amount||s.sub))||""); var n=m?+m[1]:0; return n>=4?5400:n===3?4200:2600;}
 function stopAnim(){if(W&&W.stop){try{W.stop();}catch(e){}W.stop=null;}}
 function zone(name){var id=figKey(name); return id&&window.EXO?EXO.zone(id):"";}
@@ -15,30 +16,41 @@ function zone(name){var id=figKey(name); return id&&window.EXO?EXO.zone(id):"";}
 // ---------- construction de la séance ----------
 function side(txt){return /par jambe/.test(txt)?["Jambe droite","Jambe gauche"]:/par c[ôo]t[ée]/.test(txt)?["Côté droit","Côté gauche"]:/chaque sens/.test(txt)?["Sens horaire","Sens inverse"]:null;}
 function build(kind,code,R,MOB,MS){
-  var S=[], list, tours=1, rest=0, title;
-  if(kind==="mob"){var ms=MS&&MS[code||"complet"]; list=ms?ms.ex:MOB; title=ms?ms.name:"Mobilité";}
-  else{var r=R[code]; list=r.ex; title=r.name; var mt=/(\d+)\s*tours/.exec(r.tours); tours=mt?+mt[1]:1; var mr=/(\d+)\s*s de repos/.exec(r.tours); rest=mr?+mr[1]:45;}
-  S.push({t:"ready",name:"Prépare-toi",sec:10,sub:"On commence par : "+list[0][0],fig:list[0][0]});
-  for(var t=1;t<=tours;t++){
-    list.forEach(function(e,i){
-      var name=e[0], q=String(e[1]), sd=side(q), mm=/^(\d+)\s*[×x]\s*(\d+)\s*s/.exec(q), ms=/^(\d+)\s*s\b/.exec(q), mr2=/^(\d+)/.exec(q);
-      var note=(q.split(",")[1]||"").trim(), sets=1, sec=0, reps=0;
-      if(mm){sets=+mm[1]; sec=+mm[2];} else if(ms){sec=+ms[1];} else if(mr2){reps=+mr2[1];}
-      var tag=tours>1?"Tour "+t+"/"+tours:"";
-      for(var s=1;s<=sets;s++){
-        var sides=sd||[null];
-        sides.forEach(function(sl,k){
-          var lab=[tag,sets>1?"Série "+s+"/"+sets:"",sl].filter(Boolean).join(" · ");
-          S.push({t:"ex",name:name,fig:name,id:figKey(name),sec:sec,reps:reps,sub:lab,note:note,amount:q});
-          if(sec&&(sd&&k===0||(!sd&&sets>1&&s<sets)||(sd&&k===1&&s<sets)))S.push({t:"rest",name:sd&&k===0?"Change de côté":"Souffle",sec:5,sub:"Ensuite : "+name,fig:name});
-        });
-      }
-      var last=(i===list.length-1&&t===tours);
-      if(!last&&rest){var nx=(i===list.length-1)?list[0][0]:list[i+1][0]; S.push({t:"rest",name:"Repos",sec:rest,sub:(i===list.length-1?"Tour "+(t+1)+" · ":"")+"Ensuite : "+nx,fig:nx});}
-      else if(!last&&kind==="mob")S.push({t:"rest",name:"Transition",sec:5,sub:"Ensuite : "+list[i+1][0],fig:list[i+1][0]});
-    });
-  }
-  return {title:title,steps:S,kind:kind,code:code,count:list.length};
+  var S=[], secs=[], title, count=0;
+  if(kind==="mob"){var ms=MS&&MS[code||"complet"]; secs.push({list:ms?ms.ex:MOB,tours:1,rest:0,label:"",mob:true}); title=ms?ms.name:"Mobilité";}
+  else{var r=R[code]; title=r.name; var mt=/(\d+)\s*tours/.exec(r.tours), mr=/(\d+)\s*s de repos/.exec(r.tours);
+    if(r.warm&&r.warm.length)secs.push({list:r.warm,tours:1,rest:0,label:"Échauffement",mob:true});
+    secs.push({list:r.ex,tours:mt?+mt[1]:1,rest:mr?+mr[1]:45,label:""});
+    if(r.fin&&r.fin.length)secs.push({list:r.fin,tours:2,rest:20,label:"Finisher dos et posture"});
+    if(r.cool&&r.cool.length)secs.push({list:r.cool,tours:1,rest:0,label:"Retour au calme",mob:true});}
+  var first=secs[0].list[0][0];
+  S.push({t:"ready",name:"Prépare-toi",sec:10,sub:(secs[0].label?secs[0].label+" · ":"On commence par : ")+first,fig:first});
+  secs.forEach(function(sc,si){
+    var list=sc.list, tours=sc.tours, rest=sc.rest; count+=list.length;
+    for(var t=1;t<=tours;t++){
+      list.forEach(function(e,i){
+        var name=e[0], q=String(e[1]), sd=side(q), mm=/^(\d+)\s*[×x]\s*(\d+)\s*s/.exec(q), ms=/^(\d+)\s*s\b/.exec(q), mr2=/^(\d+)/.exec(q);
+        var note=(q.split(",")[1]||"").trim(), sets=1, sec=0, reps=0;
+        if(mm){sets=+mm[1]; sec=+mm[2];} else if(ms){sec=+ms[1];} else if(mr2){reps=+mr2[1];}
+        var tag=[sc.label,tours>1?"Tour "+t+"/"+tours:""].filter(Boolean).join(" · ");
+        for(var s=1;s<=sets;s++){
+          var sides=sd||[null];
+          sides.forEach(function(sl,k){
+            var lab=[tag,sets>1?"Série "+s+"/"+sets:"",sl].filter(Boolean).join(" · ");
+            S.push({t:"ex",name:name,fig:name,id:figKey(name),sec:sec,reps:reps,sub:lab,note:note,amount:q});
+            if(sec&&(sd&&k===0||(!sd&&sets>1&&s<sets)||(sd&&k===1&&s<sets)))S.push({t:"rest",name:sd&&k===0?"Change de côté":"Souffle",sec:5,sub:"Ensuite : "+name,fig:name});
+          });
+        }
+        var endSec=(i===list.length-1&&t===tours), lastAll=endSec&&si===secs.length-1;
+        if(lastAll)return;
+        if(endSec){var ns=secs[si+1]; S.push({t:"rest",name:"Étape suivante",sec:10,sub:(ns.label||"Circuit")+" · "+ns.list[0][0],fig:ns.list[0][0]}); return;}
+        var nx=(i===list.length-1)?list[0][0]:list[i+1][0];
+        if(rest)S.push({t:"rest",name:"Repos",sec:rest,sub:(i===list.length-1?"Tour "+(t+1)+" · ":"")+"Ensuite : "+nx,fig:nx});
+        else if(sc.mob||kind==="mob")S.push({t:"rest",name:"Transition",sec:5,sub:"Ensuite : "+nx,fig:nx});
+      });
+    }
+  });
+  return {title:title,steps:S,kind:kind,code:code,count:count};
 }
 function total(w){return w.steps.reduce(function(a,s){return a+(s.sec||(s.reps?s.reps*4:20));},0);}
 function minutes(w){return Math.max(1,Math.round(total(w)/60));}
@@ -119,7 +131,7 @@ function render(){
       (s.sec?'<button class="wo-b prim" data-wa="pause">'+(W.paused?"Reprendre":"Pause")+'</button>':'<button class="wo-b prim" data-wa="done">Fait ›</button>')+
       '<button class="wo-b" data-wa="next" aria-label="Passer">›</button></div></div>';
   paintTime(W.left);
-  var fg=el.querySelector(".wfig.dyn"); if(fg&&window.EXO&&EXO.animate)W.stop=EXO.animate(fg,fg.dataset.fig,tempo(s));
+  var fg=el.querySelector(".wfig.dyn"); if(fg&&window.EXO){var an=fg.classList.contains("chf")?EXO.char.animate:EXO.animate; if(an)W.stop=an(fg,fg.dataset.fig,tempo(s));}
 }
 
 window.WORKOUT={muscles:zone,img:img,figKey:figKey,start:start,build:build,minutes:minutes,close:close};

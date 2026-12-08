@@ -58,6 +58,7 @@ var PROPS={
   mat:function(x,w){return '<rect x="'+x+'" y="'+(G-1.5)+'" width="'+w+'" height="3" rx="1.5" fill="var(--muted,#8a948d)" opacity=".5"/>';},
   towel:function(x,w){return '<rect x="'+x+'" y="'+(G-2.4)+'" width="'+w+'" height="2.4" rx="1.2" fill="var(--acc,#ff4b1f)" opacity=".55"/>';},
   pad:function(x,w){w=w||34; return '<rect x="'+x+'" y="'+(G-4)+'" width="'+w+'" height="4" rx="2" fill="var(--acc,#ff4b1f)" opacity=".45"/>';},
+  ball:function(x,r){r=r||3.6; return '<circle cx="'+x+'" cy="'+(G-r)+'" r="'+r+'" fill="var(--acc,#ff4b1f)" opacity=".8"/>';},
   bag:function(x,y){return '<rect x="'+x+'" y="'+y+'" width="8" height="11" rx="2.5" fill="var(--acc,#ff4b1f)" opacity=".75"/>';}
 };
 function pose(P,cls){
@@ -141,5 +142,5 @@ function pair(id){
   return '<svg viewBox="0 -4 200 90" class="wfig pair" role="img" aria-label="'+String(e.n).replace(/"/g,"")+' : étape 1, '+(e.l1||"départ")+', puis étape 2, '+(e.l2||"mouvement")+'" preserveAspectRatio="xMidYMid meet">'+inner+'</svg>';
 }
 
-root.EXO={EX:EX,ORDER:ORDER,add:add,one:one,pair:pair,pose:pose,solve:solve,animate:animate,mix:mix,resolve:resolve,LEN:LEN,G:G};
+root.EXO={EX:EX,ORDER:ORDER,add:add,one:one,pair:pair,pose:pose,solve:solve,animate:animate,mix:mix,resolve:resolve,LEN:LEN,G:G,PROPS:PROPS};
 })(typeof window!=="undefined"?window:globalThis);

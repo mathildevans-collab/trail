@@ -215,13 +215,50 @@ sphinx:{z:"Bas du dos, abdomen",d:"Allongé sur le ventre, avant-bras au sol, co
  e:["Appuie sur les avant-bras pour soulever la poitrine.","Garde le bassin au sol.","Allonge la nuque.","Tiens."],
  a:"Poitrine haute sans douleur lombaire.",r:"Respire dans le ventre.",p:"Épaules basses, jambes détendues.",
  x:["Épaules aux oreilles.","Forcer en cambrure.","Fesses serrées."],v:"Si le bas du dos pince, ramène les coudes un peu plus en avant."},
+shortfoot:{z:"Voûte plantaire, petits muscles du pied",d:"Assise sur une chaise, pied nu à plat, genou à 90 degrés, orteils détendus.",
+ e:["Sans plier les orteils, rapproche l’avant du pied vers le talon.","Tu dois sentir la voûte se lever sous le pied.","Tiens 5 secondes en gardant les orteils longs et à plat.","Relâche, puis recommence. Change de pied."],
+ a:"Petit mouvement : la voûte monte de quelques millimètres.",r:"Souffle normalement, sans bloquer.",p:"Buste droit, genou aligné sur le deuxième orteil.",
+ x:["Griffer le sol avec les orteils.","Rouler la cheville vers l’intérieur.","Retenir sa respiration."],v:"Plus dur : le même mouvement debout, sur une jambe."},
+footroll:{z:"Fascia plantaire, voûte du pied",d:"Assise sur une chaise, une balle de tennis ou de massage sous l’avant-pied nu.",
+ e:["Appuie doucement le pied sur la balle.","Fais-la rouler du talon vers les orteils, lentement.","Arrête-toi 10 secondes sur un point sensible.","Change de pied après le temps indiqué."],
+ a:"Pression modérée : inconfort supportable, jamais de douleur vive.",r:"Respire calmement.",p:"Dos droit, genou au-dessus de la cheville.",
+ x:["Appuyer trop fort.","Aller trop vite.","Rouler sous le talon seulement."],v:"Plus doux : une balle en mousse. Plus intense : une balle de massage dure."},
+toewalk:{z:"Mollets, muscles du pied",d:"Debout pieds nus, pieds parallèles, mains sur les hanches, un mur à portée.",
+ e:["Monte sur la pointe des pieds, aussi haut que possible.","Garde les chevilles droites, sans les rouler vers l’extérieur.","Marche petit pas par petit pas pendant le temps indiqué.","Pose les talons à la fin."],
+ a:"Les talons restent bien hauts à chaque pas.",r:"Respire normalement.",p:"Grandis-toi, bassin de face, regard à l’horizon.",
+ x:["Se tasser sur les chevilles.","Marcher en s’affaissant.","Faire des pas trop longs."],v:"Plus facile : une main sur le mur. Plus dur : sans chaussettes sur un sol lisse."},
+superman:{z:"Lombaires, fessiers, dos entier",d:"Allongée sur le ventre, bras tendus devant toi, front proche du sol, jambes tendues.",
+ e:["Soulève en même temps la poitrine, les bras et les jambes de quelques centimètres.","Garde le regard vers le sol, nuque longue.","Tiens 2 secondes en haut, fesses serrées.","Redescends lentement en 3 secondes."],
+ a:"Quelques centimètres seulement : l’idée est de gainer, pas de se cambrer.",r:"Souffle en montant, inspire en redescendant.",p:"Nuque dans l’alignement du dos, jambes serrées.",
+ x:["Relever la tête en regardant devant.","Se cambrer à fond au niveau du bas du dos.","Monter en balançant."],v:"Plus facile : lever seulement les bras. Plus dur : tenir 5 secondes en haut."},
+rowbag:{z:"Dos, grand dorsal, arrière des épaules",d:"Debout, genoux légèrement fléchis, buste penché à 45 degrés, dos plat. Un sac à dos chargé tenu des deux mains, bras tendus.",
+ e:["Serre les omoplates et tire les coudes vers l’arrière, le long du corps.","Amène le sac vers le bas des côtes.","Tiens 1 seconde en haut.","Redescends lentement, bras tendus."],
+ a:"Les coudes dépassent le dos, sans lever les épaules vers les oreilles.",r:"Souffle en tirant.",p:"Dos plat, nuque dans le prolongement, bassin en arrière.",
+ x:["Arrondir le dos.","Tirer avec les bras sans les omoplates.","Se redresser pour s’aider."],v:"Plus facile : sans charge. Plus dur : un sac de 8 à 10 kg."},
+wallangel:{z:"Haut du dos, omoplates, épaules",d:"Debout dos au mur, talons à 10 cm, fessiers, haut du dos et tête contre le mur. Bras le long du corps.",
+ e:["Garde le dos et la tête contre le mur.","Monte les bras tendus le long du mur vers le haut.","Redescends lentement sans décoller les épaules.","Garde les côtes rentrées."],
+ a:"Va aussi haut que le mur le permet, sans cambrer.",r:"Inspire en montant, souffle en descendant.",p:"Menton légèrement rentré, bas du dos proche du mur.",
+ x:["Cambrer le bas du dos.","Décoller la tête ou les mains.","Hausser les épaules."],v:"Plus facile : amplitude réduite. Plus dur : avec les coudes à 90 degrés, en W."},
+chintuck:{z:"Nuque, muscles profonds du cou",d:"Debout dos au mur, talons à 10 cm, fessiers et épaules contre le mur, regard à l’horizon.",
+ e:["Rentre le menton comme pour faire un double menton, sans baisser la tête.","Colle l’arrière de la tête au mur.","Tiens 5 secondes.","Relâche et recommence."],
+ a:"Petit mouvement vers l’arrière, la nuque s’allonge.",r:"Respire calmement.",p:"Regard droit, mâchoire détendue, épaules basses.",
+ x:["Baisser la tête vers le bas.","Serrer la mâchoire.","Hausser les épaules."],v:"Plus dur : le même mouvement allongée sur le dos, sans oreiller."},
+doorpec:{z:"Pectoraux, avant des épaules",d:"Debout dans l’encadrement d’une porte, avant-bras collé au cadre, coude à hauteur d’épaule.",
+ e:["Fais un petit pas en avant avec la jambe du côté du bras levé.","Tourne légèrement le buste à l’opposé du bras.","Tiens le temps indiqué, sans douleur vive.","Change de côté."],
+ a:"Étirement net devant l’épaule et dans la poitrine.",r:"Respire lentement, souffle à chaque expiration.",p:"Bassin de face, côtes rentrées, nuque longue.",
+ x:["Cambrer le bas du dos.","Hausser l’épaule.","Forcer jusqu’à la douleur."],v:"Plus intense : bras un peu plus haut, coude à 120 degrés."},
+donkey:{z:"Fessiers, ischios, stabilité du bassin",d:"À quatre pattes, mains sous les épaules, genoux sous les hanches, dos plat.",
+ e:["Garde le genou plié à 90 degrés.","Monte le talon vers le plafond, cuisse parallèle au sol.","Marque 1 seconde en haut sans cambrer.","Redescends sans toucher le sol."],
+ a:"La cuisse monte jusqu’à l’alignement du dos, pas plus haut.",r:"Souffle en montant.",p:"Bassin de niveau, ventre gainé, nuque dans l’axe.",
+ x:["Cambrer le bas du dos.","Faire tourner le bassin.","Monter en balançant."],v:"Plus dur : un sac à dos léger plié derrière le genou."},
 openbook:{z:"Dos thoracique, épaules",d:"À quatre pattes, une main derrière la tête, coude vers le sol.",
  e:["Tourne le buste pour amener le coude vers le plafond.","Regarde le coude.","Reviens coude vers le sol.","8 fois, puis change."],
  a:"Rotation depuis le milieu du dos, pas du bas du dos.",r:"Souffle en ouvrant.",p:"Bassin immobile, bras d’appui tendu.",
  x:["Bouger le bassin.","Tirer sur la tête.","Aller trop vite."],v:"Plus facile : amplitude réduite."}
 };
 // aliases : nom d’exercice (de la liste des séances) → identifiant
-var M=[
+ var M=[
+ [/petit pied/,"shortfoot"],[/balle sous le pied|fascia plantaire/,"footroll"],[/marche sur la pointe/,"toewalk"],[/superman|extension dorsale/,"superman"],[/rowing/,"rowbag"],[/ange au mur/,"wallangel"],[/menton rentr/,"chintuck"],[/pectoraux.*(encadrement|porte)/,"doorpec"],[/extension de jambe.*quatre pattes/,"donkey"],
  [/abduction de hanche/,"hipabd"],[/[ée]quilibre.*coussin/,"balancepad"],
  [/charni[èe]re.*(une jambe|unipodal)/,"rdl1"],[/dead bug/,"deadbug"],[/pogo/,"pogo"],[/tibial/,"tibraise"],[/fente.*mont[ée]e de genou/,"lungeknee"],[/mont[ée]es? de genoux?/,"kneedrive"],
  [/fente lat[ée]rale lente|adducteurs/,"adduct"],[/pont fessier.*(une jambe|pied sur la chaise)/,"bridge1"],[/pont fessier/,"bridge"],[/ischios gliss/,"hamslide"],
@@ -238,7 +275,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 // fiche complète en HTML
 function sheet(id){
   var t=T[id]; if(!t)return "";
-  return '<div class="xf"><p class="xf-z"><b>Zone</b> '+esc(t.z)+'</p><div class="xf-fig">'+EXO.pair(id)+'</div>'+
+  return '<div class="xf"><p class="xf-z"><b>Zone</b> '+esc(t.z)+'</p><div class="xf-fig">'+(EXO.char?EXO.char.pair(id):EXO.pair(id))+'</div>'+
    '<h5>Position de départ</h5><p>'+esc(t.d)+'</p><h5>Exécution</h5><ol>'+t.e.map(function(s){return '<li>'+esc(s)+'</li>';}).join("")+'</ol>'+
    '<dl><dt>Amplitude</dt><dd>'+esc(t.a)+'</dd><dt>Respiration</dt><dd>'+esc(t.r)+'</dd><dt>Posture</dt><dd>'+esc(t.p)+'</dd></dl>'+
    '<h5>Erreurs à éviter</h5><ul class="xf-x">'+t.x.map(function(s){return '<li>'+esc(s)+'</li>';}).join("")+'</ul>'+(t.v?'<p class="xf-v"><b>Variante</b> '+esc(t.v)+'</p>':'')+'</div>';

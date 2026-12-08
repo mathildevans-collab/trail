@@ -2096,3 +2096,11 @@ p.small.muted,p.muted.xs,.synth p,.synth .in p,details p.muted,.week-card p.mute
 
 /* v213 bloc d'entraînement */
 .pl2blk{margin:6px 0 10px;font-size:13px;line-height:1.4;color:var(--muted)}.pl2blk b{color:var(--ink);font-weight:700;margin-right:4px}
+
+/* v214 personnage illustré */
+:root{--ch-skin:#e8bc9b;--ch-skin2:#c99b7c;--ch-hair:#3a2a25;--ch-top:#2f5d46;--ch-top2:#234536;--ch-sh:#27312c;--ch-sh2:#1a211e;--ch-shoe:#f4efe5;--ch-shoe2:#d9d2c4}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ch-skin:#e0b090;--ch-skin2:#b98b6d;--ch-hair:#6b4d42;--ch-top:#5f9c7c;--ch-top2:#487a60;--ch-sh:#38453e;--ch-sh2:#2a352f}}
+:root[data-theme="dark"]{--ch-skin:#e0b090;--ch-skin2:#b98b6d;--ch-hair:#6b4d42;--ch-top:#5f9c7c;--ch-top2:#487a60;--ch-sh:#38453e;--ch-sh2:#2a352f}
+.wfig .hl{opacity:.9;animation:chhl 1.6s ease-in-out infinite}@keyframes chhl{50%{opacity:.62}}
+@media(prefers-reduced-motion:reduce){.wfig .hl{animation:none}}
+.rf-st{margin:14px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}

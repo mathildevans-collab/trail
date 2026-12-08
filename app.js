@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=213;
+var APPV=215;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -987,13 +987,13 @@ function renfoLow(){try{var l=effLevel(TRAIN_PREF); return l==="debutant"||l==="
 window.RENFO_STAGE=renfoStage; window.RENFO_LOW=renfoLow;
 function renfoNote(code){
   var st=renfoStage(), low=renfoLow(), conf=false; try{conf=effLevel(TRAIN_PREF)==="confirme";}catch(e){}
-  var prog=code==="D"?"Séance légère : reste facile, sans courbatures le lendemain.":
+  var prog=code==="D"?"Séance dos, posture et pieds : aucune fatigue de jambes, sans courbatures le lendemain.":
     st===3?"Semaine allégée : 2 tours seulement, mêmes exercices. Le corps assimile.":
     st===2?"Tempo plus lent : 3 s à la descente, pause 1 s en bas. "+(conf?"Ajoute un haltère ou une kettlebell de 8 à 12 kg si c’est facile.":"Sac à dos de 5 kg si c’est facile."):
     st===1?"Ajoute une charge légère : sac à dos de 3 à 4 kg sur les squats et les fentes.":
     "Poids du corps, priorité à la qualité du geste.";
   return '<div class="rf-note"><p><b>Cette semaine</b> · '+esc(prog)+'</p>'+(low&&/^(B2)$/.test(code)?'<p>Sauts remplacés par des versions sans impact tant que ton niveau n’est pas régulier.</p>':'')+
-   '<p><b>Avant</b> · 5 min d’échauffement : marche rapide, 10 cercles de chevilles par côté, 10 ponts fessiers, 8 squats lents.</p>'+
+   '<p><b>Séance complète</b> · échauffement, circuit, finisher dos et posture, puis retour au calme sont inclus.</p>'+
    '<p><b>Douleur</b> · une gêne de 3/10 ou moins qui ne monte pas est acceptable. Une douleur vive ou qui augmente : arrête l’exercice.</p>'+
    (code==="D"?'':'<p><b>Placement</b> · pas de renfo de jambes dans les 24 h avant une séance clé.</p>')+'</div>';
 }
@@ -1006,6 +1006,7 @@ function woBtns(code,only,mob){ // boutons de lancement : renfo guidé + la mobi
   if(!only)h+='<button class="btn'+(code?' ghost':'')+'" data-wo="mob:'+mc+'">▶ '+esc(MOBS[mc].name)+' · '+woMin("mob",mc)+' min</button>';
   return h+'</div>';
 }
+function secHTML(R0){function sec(t,l){return l&&l.length?'<h4 class="rf-st">'+t+'</h4>'+exHTML(l):'';} return sec('Échauffement',R0.warm)+sec('Circuit',R0.ex)+sec('Finisher dos et posture',R0.fin)+sec('Retour au calme',R0.cool);}
 function exHTML(list){ // chaque exercice s’ouvre sur sa fiche : dessin en 2 étapes, départ, exécution, respiration, erreurs
   return list.map(function(e){
     var id=window.EXO&&EXO.find(e[0]), thumb='<span class="exi">'+(id?EXO.one(id,true):"")+'</span>';
@@ -1783,8 +1784,8 @@ function vRenfo(){
   h+='<div class="rf-sec"><h3>Renforcement</h3><span>7 séances · une chaise suffit</span></div><div class="rf-grid">';
   ["A1","A2","B1","B2","C1","C2","D"].forEach(function(k){var R1=RENFO[k], n=R1.name.split(" · ");
     h+='<div class="rf-card"><button class="rf-open" data-sheet="renfo:'+k+'" aria-label="Voir les exercices de '+esc(n[0])+'"><span class="rf-ic">'+I.dumb+'</span><span class="rf-tx"><b>'+esc(n[0])+'</b><small>'+esc(n[1]||R1.tours)+' · '+woMin("renfo",k)+' min</small></span></button><button class="rf-go" data-wo="renfo:'+k+'" aria-label="Lancer '+esc(n[0])+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5M12 2.5v3.5"/></svg></button></div>';});
-  h+='</div><div class="rf-sec"><h3>Mobilité</h3><span>6 séances · 10 à 15 min</span></div><div class="rf-grid">';
-  ["hanches","chevilles","ischios","genoux","dos","complet"].forEach(function(k){var M=MOBS[k];
+  h+='</div><div class="rf-sec"><h3>Mobilité</h3><span>9 séances · 8 à 25 min</span></div><div class="rf-grid">';
+  ["avant","apres","soir","hanches","chevilles","ischios","genoux","dos","complet"].forEach(function(k){var M=MOBS[k];
     h+='<div class="rf-card rf-mob"><button class="rf-open" data-sheet="mob:'+k+'" aria-label="Voir les exercices de '+esc(M.name)+'"><span class="rf-ic">'+I.leaf+'</span><span class="rf-tx"><b>'+esc(M.name)+'</b><small>'+woMin("mob",k)+' min · '+esc(M.goal)+'</small></span></button><button class="rf-go" data-wo="mob:'+k+'" aria-label="Lancer '+esc(M.name)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5M12 2.5v3.5"/></svg></button></div>';});
   return h+'</div>';
 }
@@ -1862,7 +1863,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("sheet")
 document.addEventListener("click",function(e){var b=e.target.closest("[data-wo]"); if(!b||!window.WORKOUT)return; e.preventDefault(); var v=b.dataset.wo.split(":"); WORKOUT.start(v[0],v[1]||null,{RENFO:activeRenfo(),MOB:MOB,MOBS:MOBS,MOBFOR:MOBFOR,closeSheet:closeSheet});});
 function showInfo(key){
   var p=key.split(":"), h="";
-  if(p[0]==="renfo"){var R0=activeRenfo()[p[1]]; h='<h2>'+esc(R0.name)+'</h2><p class="small muted">'+esc(R0.tours)+'</p>'+renfoNote(p[1])+woBtns(p[1])+exHTML(R0.ex)+(function(){var M=mobOf(p[1]); return '<h4 style="font-family:var(--display);margin:14px 0 4px">Mobilité après la séance · '+esc(M.name)+'</h4><p class="muted small">'+esc(M.goal)+'</p>'+exHTML(M.ex);})();}
+  if(p[0]==="renfo"){var R0=activeRenfo()[p[1]]; h='<h2>'+esc(R0.name)+'</h2><p class="small muted">'+esc(R0.tours)+'</p>'+renfoNote(p[1])+woBtns(p[1])+secHTML(R0)+(function(){var M=mobOf(p[1]); return '<h4 style="font-family:var(--display);margin:14px 0 4px">Mobilité après la séance · '+esc(M.name)+'</h4><p class="muted small">'+esc(M.goal)+'</p>'+exHTML(M.ex);})();}
   else if(p[0]==="mob"){var MB=MOBS[p[1]]; if(!MB)return; h='<h2>'+esc(MB.name)+'</h2><p class="small muted">'+esc(MB.goal)+'</p>'+woBtns(null,0,p[1])+exHTML(MB.ex);}
   else if(p[0]==="loops"){var r=activeRace(), pl=planOf(r), q=p[1].split("-"), s=sessByKey(P(pl,+q[0]),q[1]); if(!s)return;
     h='<h2>Où courir près de chez toi</h2><p class="small muted">Les boucles les plus proches de '+kmS(s.km)+' km'+(s.dp>=100?' et +'+s.dp+' m':'')+'.</p>'+bestLoops(s).map(loopHTML).join("")+(s.km>16.5?'<p class="small muted" style="margin-top:8px">Pour atteindre '+kmS(s.km)+' km, enchaîne deux boucles voisines, ou ajoute des allers-retours de côtes de 500 m (+73 m).</p>':'')+'<p class="muted xs" style="margin-top:8px">Distances et dénivelés tels que publiés par chaque site. Vérifie le tracé avant de partir.</p>';}
