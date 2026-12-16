@@ -153,7 +153,7 @@ var ZL={squat:{thigh:"Quadriceps",glute:"Fessiers"},lunge:{thigh:"Quadriceps",gl
  adduct:{thighF:"Adducteurs"},ankleknee:{ankle:"Cheville",shin:"Mollet"},anklecircle:{foot:"",ankle:"Cheville"},heelwalk:{shin:"Tibial"},balance:{ankle:"Cheville",shin:"Mollets"},quadstretch:{thigh:"Quadriceps"},
  deepsquat:{ankle:"Chevilles",thigh:"Hanches"},calfwall:{shin:"Mollets",thigh:""},calfbent:{shin:"Soléaire",knee:"Genou"},downdog:{thigh:"Ischios",shin:"Mollets"},hamstep:{thigh:"Ischios"},hamsupine:{thigh:"Ischios"},
  hinge:{thigh:"Ischios",back:"Dos"},catcow:{torso:"Colonne"},pelvictilt:{torso:"Bas du dos"},kneechest:{thigh:"Bas du dos"},childpose:{back:"Dos, épaules"},sphinx:{torso:"Abdominaux, lombaires"},openbook:{torso:"Dos thoracique"},
- superman:{back:"Lombaires",glute:"Fessiers"},rowbag:{back:"Dos",arm:"Biceps"},wallangel:{back:"Haut du dos",arm:"Épaules"},chintuck:{neck:"Cou profond"},doorpec:{chest:"Pectoraux",arm:""},donkey:{glute:"Fessiers",thighF:""},
+ superman:{back:"Lombaires",glute:"Fessiers"},rowbag:{back:"Dos",arm:"Biceps"},prow:{back:"Dos, omoplates",arm:"Arrière d’épaule"},proney:{back:"Haut du dos",arm:"Épaules"},swim:{back:"Lombaires",glute:"Fessiers"},wallangel:{back:"Haut du dos",arm:"Épaules"},chintuck:{neck:"Cou profond"},doorpec:{chest:"Pectoraux",arm:""},donkey:{glute:"Fessiers",thighF:""},
  footroll:{foot:"Voûte plantaire"},shortfoot:{foot:"Voûte plantaire"},toewalk:{shin:"Mollets",foot:"Pieds"}};
 Object.keys(ZL).forEach(function(id){if(E.EX[id])E.EX[id].zl=ZL[id];});
 // deux étapes côte à côte (fiche technique)

@@ -22,8 +22,8 @@ A("ankleknee",{n:"Genou vers le mur",l1:"Pied à 8 cm du mur",l2:"Genou touche l
  A:{anc:["l2",62],H:"auto",t:180,a:[95,95],b:[95,95],l:[10,-10,90],m:[-70,-70,90],props:[["wall",84]],hot:["ankle"]},
  B:{anc:["l2",62],H:"auto",t:172,a:[95,95],b:[95,95],l:[38,-18,90],m:[-70,-70,90],props:[["wall",84]],hot:["ankle","shin"],ar:[[66,50,78,50,0]]}});
 A("anklecircle",{n:"Cercles de cheville",l1:"Pointe tendue",l2:"Pied tiré",
- A:{anc:["hip",30],H:26,t:176,a:[35,100],b:[35,100],l:[90,90,60],m:[84,0,90],hot:["foot","ankle"],props:[["chair",14,1]],ar:[[66,60,74,52,-6]]},
- B:{anc:["hip",30],H:26,t:176,a:[35,100],b:[35,100],l:[90,90,165],m:[84,0,90],hot:["foot","ankle"],props:[["chair",14,1]],ar:[[70,52,62,60,-6]]}});
+ A:{anc:["hip",30],H:3,t:176,a:[35,100],b:[35,100],l:[90,90,60],m:[90,90,90],hot:["foot","ankle"],ar:[[66,60,74,52,-6]]},
+ B:{anc:["hip",30],H:3,t:176,a:[35,100],b:[35,100],l:[90,90,165],m:[90,90,90],hot:["foot","ankle"],ar:[[70,52,62,60,-6]]}});
 A("heelwalk",{n:"Marche sur les talons",l1:"Debout",l2:"Pointes relevées",
  A:S0,
  B:{anc:["l2",58],H:"auto",t:180,a:[0,0],b:[0,0],l:[0,0,135],m:[0,0,135],hot:["shin"],ar:[[70,72,70,62,0]]}});

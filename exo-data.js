@@ -57,12 +57,12 @@ A("jumplunge",{n:"Fente sautée",l1:"Fente basse",l2:"Changement en l’air",
 A("pushup",{n:"Pompes sur appui",l1:"Bras tendus",l2:"Poitrine à l’appui",
  A:{H:23.7,anc:["a2",88],t:123,hd:120,a:[0,"g+"],b:[0,"g+"],l:[-57,-57,20],m:[-57,-57,20],sup:{a:17,b:17},hot:["arm"],props:[["couch",86,22]]},
  B:{H:18.5,anc:["a2",88],t:112,hd:108,a:[-50,"g+"],b:[-50,"g+"],l:[-68,-68,20],m:[-68,-68,20],sup:{a:17,b:17},hot:["arm"],props:[["couch",86,22]],ar:[[60,44,60,54,0]]}});
-A("pistol",{n:"Squat vers la chaise",l1:"Debout",l2:"Assis sur la chaise",
- A:{anc:["l2",60],H:"auto",t:180,a:[90,90],b:[90,90],l:[0,0,90],m:[70,60,90],props:[["chair",30,1]]},
- B:{anc:["l2",60],H:22,t:150,a:[90,90],b:[90,90],l:[70,-22,90],m:[90,90,90],hot:["thigh","glute"],props:[["chair",30,1]],ar:[[76,40,76,56,0]]}});
-A("calfstep",{n:"Mollets sur marche",l1:"Talons bas",l2:"Sur la pointe",
- A:{x:64,H:38.1,t:180,a:[0,0],b:[0,0],l:[0,0,110],m:[0,0,110],props:[["step",66,30,10]]},
- B:{x:64,H:45.1,t:180,a:[0,0],b:[0,0],l:[0,0,25],m:[0,0,25],hot:["shin"],props:[["step",66,30,10]],ar:[[36,48,36,32,0]]}});
+A("pistol",{n:"Squat sur une jambe",l1:"Debout sur une jambe",l2:"Descente contrôlée",
+ A:{anc:["l2",60],H:"auto",t:180,a:[90,90],b:[90,90],l:[0,0,90],m:[70,60,90]},
+ B:{anc:["l2",60],H:22,t:150,a:[90,90],b:[90,90],l:[70,-22,90],m:[90,90,90],hot:["thigh","glute"],ar:[[76,40,76,56,0]]}});
+A("calfstep",{n:"Mollets debout",l1:"Talons au sol",l2:"Sur la pointe",
+ A:{x:58,H:"auto",anc:["l2",58],t:180,a:[0,0],b:[0,0],l:[0,0,90],m:[0,0,90]},
+ B:{x:58,H:"auto",anc:["l2",58],t:180,a:[0,0],b:[0,0],l:[0,0,18],m:[0,0,18],hot:["shin"],ar:[[34,46,34,30,0]]}});
 A("skater",{n:"Sauts de patineur",l1:"Appui à droite",l2:"Saut à gauche",front:true,
  A:{x:76,H:"auto",anc:["l2",76],t:168,a:[-25,-70],b:[30,80],l:[8,-8,90],m:[-42,-62,90],hot:["thigh"]},
  B:{x:44,H:"auto",anc:["l2",44],t:192,a:[25,70],b:[-30,-80],l:[-8,8,90],m:[42,62,90],hot:["thigh"],ar:[[60,70,48,70,2]]}});
