@@ -15,10 +15,10 @@ A("superman",{n:"Superman (extension dorsale)",l1:"Allongée sur le ventre",l2:"
  B:{x:50,H:6,sp:[96,124],hd:128,a:[122,125],b:[122,125],l:[-106,-106,-108],m:[-106,-106,-108],hot:["back","glute"],ar:[[34,46,34,34,0]]}});
 A("prow",{n:"Rowing allongé, coudes en W",l1:"Allongée sur le ventre, bras devant",l2:"Coudes tirés vers les hanches",
  A:{x:50,H:3,t:92,hd:94,a:[90,90],b:[90,90],l:[-88,-88,-90],m:[-88,-88,-90]},
- B:{x:50,H:5,sp:[96,124],hd:128,a:[-120,30],b:[-120,30],l:[-88,-88,-90],m:[-88,-88,-90],hot:["back","arm"],ar:[[34,46,34,36,0]]}});
+ B:{x:50,H:6,sp:[100,134],hd:136,a:[-110,-30],b:[-110,-30],l:[-88,-88,-90],m:[-88,-88,-90],hot:["back","arm"],ar:[[34,46,34,36,0]]}});
 A("proney",{n:"Y allongé",l1:"Allongée sur le ventre, bras en Y",l2:"Bras et poitrine levés",
  A:{x:50,H:3,t:92,hd:94,a:[90,90],b:[90,90],l:[-88,-88,-90],m:[-88,-88,-90]},
- B:{x:50,H:6,sp:[96,124],hd:128,a:[122,125],b:[122,125],l:[-88,-88,-90],m:[-88,-88,-90],hot:["back","arm"],ar:[[34,46,34,34,0]]}});
+ B:{x:50,H:6,sp:[100,134],hd:136,a:[126,128],b:[126,128],l:[-88,-88,-90],m:[-88,-88,-90],hot:["back","arm"],ar:[[34,46,34,34,0]]}});
 A("swim",{n:"Nageur",l1:"Bras droit et jambe gauche levés",l2:"On alterne",
  A:{x:50,H:5,sp:[96,124],hd:128,a:[122,125],b:[90,90],l:[-88,-88,-90],m:[-106,-106,-108],hot:["back","glute"],ar:[[34,46,34,34,0]]},
  B:{x:50,H:5,sp:[96,124],hd:128,a:[90,90],b:[122,125],l:[-106,-106,-108],m:[-88,-88,-90],hot:["back","glute"],ar:[[34,46,34,34,0]]}});
