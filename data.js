@@ -74,8 +74,8 @@ var FIN={A1:[["Superman, extension dorsale","10"],["Ange au mur, bras levés","1
  B2:[["Ange au mur, bras levés","10"],["Menton rentré, dos au mur","8"],["Petit pied, assis","20 s par jambe"]],
  C1:[["Rowing penché avec sac à dos","10"],["Superman, extension dorsale","10"],["Extension de jambe à quatre pattes","10 par jambe"]],
  C2:[["Ange au mur, bras levés","10"],["Extension de jambe à quatre pattes","10 par jambe"],["Marche sur la pointe des pieds","30 s"]]};
-var DSET={name:"Renfo D · Dos, posture et pieds",tours:"3 tours · 40 s de repos. Aucune fatigue de jambes : idéal la veille d’une séance clé et en affûtage.",
- ex:[["Rowing penché avec sac à dos","12"],["Superman, extension dorsale","10"],["Ange au mur, bras levés","10"],["Extension de jambe à quatre pattes","10 par jambe"],["Bird dog (gainage dos)","8 par côté"],["Planche","40 s"]],
+var DSET={name:"Renfo D · Dos solide",tours:"3 tours · 40 s de repos. Dos, posture et gainage, sans fatigue de jambes : idéal la veille d’une séance clé et en affûtage.",
+ ex:[["Rowing penché avec sac à dos","12"],["Charnière une jambe","8 par jambe"],["Superman, extension dorsale","10"],["Ange au mur, bras levés","10"],["Bird dog (gainage dos)","8 par côté"],["Gainage latéral","30 s par côté"],["Dead bug","8 par côté"],["Planche","40 s"]],
  warm:WARM.D,fin:[["Menton rentré, dos au mur","8"],["Petit pied, assis","20 s par jambe"],["Marche sur la pointe des pieds","30 s"]]};
 [RENFO,RENFO_ROUTE].forEach(function(R){
   R.D=DSET;

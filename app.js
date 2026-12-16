@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=219;
+var APPV=220;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -987,7 +987,7 @@ function renfoLow(){try{var l=effLevel(TRAIN_PREF); return l==="debutant"||l==="
 window.RENFO_STAGE=renfoStage; window.RENFO_LOW=renfoLow;
 function renfoNote(code){
   var st=renfoStage(), low=renfoLow(), conf=false; try{conf=effLevel(TRAIN_PREF)==="confirme";}catch(e){}
-  var prog=code==="D"?"Séance dos, posture et pieds : aucune fatigue de jambes, sans courbatures le lendemain.":
+  var prog=code==="D"?"Séance dos solide : dorsaux, lombaires, posture et gainage. Aucune fatigue de jambes, sans courbatures le lendemain.":
     st===3?"Semaine allégée : 2 tours seulement, mêmes exercices. Le corps assimile.":
     st===2?"Tempo plus lent : 3 s à la descente, pause 1 s en bas. "+(conf?"Ajoute un haltère ou une kettlebell de 8 à 12 kg si c’est facile.":"Sac à dos de 5 kg si c’est facile."):
     st===1?"Ajoute une charge légère : sac à dos de 3 à 4 kg sur les squats et les fentes.":
