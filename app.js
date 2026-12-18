@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var USER_ID=String(window.CADENZO_USER_ID||"anonymous").replace(/[^a-zA-Z0-9_-]/g,"");
 function userKey(k){return k+":"+USER_ID;}
 var KEY="thp40v3:"+USER_ID, OLDKEY="thp40v2:"+USER_ID;
-var APPV=222;
+var APPV=223;
 var STRAVA=true;    // activités du compte Strava connecté via Supabase
 var REPO="mathildevans-collab/trail";
 var DOW=["lun","mar","mer","jeu","ven","sam","dim"], DOWL=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], DL=["L","M","M","J","V","S","D"];
@@ -1006,7 +1006,7 @@ function woBtns(code,only,mob){ // boutons de lancement : renfo guidé + la mobi
   if(!only)h+='<button class="btn'+(code?' ghost':'')+'" data-wo="mob:'+mc+'">▶ '+esc(MOBS[mc].name)+' · '+woMin("mob",mc)+' min</button>';
   return h+'</div>';
 }
-function secHTML(R0){function sec(t,l){return l&&l.length?'<h4 class="rf-st">'+t+'</h4>'+exHTML(l):'';} return sec('Activation',R0.warm)+sec('Circuit',R0.ex)+sec('Finisher dos et posture',R0.fin);}
+function secHTML(R0){function sec(t,l){return l&&l.length?'<h4 class="rf-st">'+t+'</h4>'+exHTML(l):'';} return (window.EXO&&EXO.m3d?EXO.m3d.pick():'')+sec('Activation',R0.warm)+sec('Circuit',R0.ex)+sec('Finisher dos et posture',R0.fin);}
 function exHTML(list){ // chaque exercice s’ouvre sur sa fiche : dessin en 2 étapes, départ, exécution, respiration, erreurs
   return list.map(function(e){
     var id=window.EXO&&EXO.find(e[0]), thumb='<span class="exi">'+(id?(EXO.char&&EXO.EX[id]?EXO.char.thumb(id):EXO.one(id,true)):"")+'</span>';
@@ -1864,7 +1864,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-wo]"
 function showInfo(key){
   var p=key.split(":"), h="";
   if(p[0]==="renfo"){var R0=activeRenfo()[p[1]]; h='<h2>'+esc(R0.name)+'</h2><p class="small muted">'+esc(R0.tours)+'</p>'+renfoNote(p[1])+woBtns(p[1])+secHTML(R0)+(function(){var M=mobOf(p[1]); return '<h4 style="font-family:var(--display);margin:14px 0 4px">Mobilité après la séance · '+esc(M.name)+'</h4><p class="muted small">'+esc(M.goal)+'</p>'+exHTML(M.ex);})();}
-  else if(p[0]==="mob"){var MB=MOBS[p[1]]; if(!MB)return; h='<h2>'+esc(MB.name)+'</h2><p class="small muted">'+esc(MB.goal)+'</p>'+woBtns(null,0,p[1])+exHTML(MB.ex);}
+  else if(p[0]==="mob"){var MB=MOBS[p[1]]; if(!MB)return; h='<h2>'+esc(MB.name)+'</h2><p class="small muted">'+esc(MB.goal)+'</p>'+woBtns(null,0,p[1])+(window.EXO&&EXO.m3d?EXO.m3d.pick():'')+exHTML(MB.ex);}
   else if(p[0]==="loops"){var r=activeRace(), pl=planOf(r), q=p[1].split("-"), s=sessByKey(P(pl,+q[0]),q[1]); if(!s)return;
     h='<h2>Où courir près de chez toi</h2><p class="small muted">Les boucles les plus proches de '+kmS(s.km)+' km'+(s.dp>=100?' et +'+s.dp+' m':'')+'.</p>'+bestLoops(s).map(loopHTML).join("")+(s.km>16.5?'<p class="small muted" style="margin-top:8px">Pour atteindre '+kmS(s.km)+' km, enchaîne deux boucles voisines, ou ajoute des allers-retours de côtes de 500 m (+73 m).</p>':'')+'<p class="muted xs" style="margin-top:8px">Distances et dénivelés tels que publiés par chaque site. Vérifie le tracé avant de partir.</p>';}
   else if(key==="guide")h='<h2>Renfo et mobilité</h2><p class="muted small">Touche un exercice pour voir le dessin en deux étapes, la position de départ, l’exécution et les erreurs à éviter.</p><h4 style="font-family:var(--display);margin:12px 0 4px">Mobilité · 6 séances</h4>'+["hanches","chevilles","ischios","genoux","dos","complet"].map(function(k){var M=MOBS[k]; return '<details><summary>'+I.leaf+' '+esc(M.name)+' · '+woMin("mob",k)+' min</summary><div class="in"><p class="muted small">'+esc(M.goal)+'</p>'+woBtns(null,0,k)+exHTML(M.ex)+'</div></details>';}).join("")+'<h4 style="font-family:var(--display);margin:14px 0 4px">Renforcement · 7 séances</h4>'+["A1","A2","B1","B2","C1","C2","D"].map(function(k){var R0=activeRenfo()[k]; return '<details><summary>'+I.dumb+' '+esc(R0.name)+' · '+woMin("renfo",k)+' min</summary><div class="in"><p class="muted small">'+esc(R0.tours)+'</p>'+woBtns(k,1)+exHTML(R0.ex)+'</div></details>';}).join("");
